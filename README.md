@@ -29,8 +29,8 @@
 7. **Capturas sem remoção manual:** a máquina leva a peça capturada para um
    **ponto de descarte** na faixa externa ao tabuleiro e o app considera que
    ela já foi retirada. Não há painel de vagas/peças: o descarte é tratado como
-   lixo. O lado pode ser a esquerda (padrão, faixa 0–50 mm) ou a direita
-   (faixa 300–400 mm), em **Ajustes da mesa**. Coordenadas calculadas:
+   lixo. O lado pode ser a esquerda (padrão, faixa 0–75 mm) ou a direita
+   (faixa 325–400 mm), em **Ajustes da mesa**. Coordenadas calculadas:
    **X=20 mm** à esquerda ou **X=380 mm** à direita; **Y=42,0 a 323,3 mm**,
    em pontos de 31,25 mm.
 
@@ -45,8 +45,8 @@ as coordenadas de cada linha e de cada casa, e permite baixar:
 - **CSV** com centro e limites das 64 casas.
 
 Ela usa a mesma origem do Controle_XY: `0,0` no canto inferior esquerdo, X para
-a direita e Y para cima. O padrão é mesa 400×400 mm, tabuleiro 50–300 mm e casas
-de 31,25 mm.
+a direita e Y para cima. O padrão é mesa 400×400 mm, tabuleiro centralizado de
+75–325 mm e casas de 31,25 mm.
 
 ### Mãos livres e acessibilidade
 
@@ -66,8 +66,8 @@ de 31,25 mm.
   aparecem avisos falados nem som de erro. Isso evita que a escuta contínua
   interrompa a partida por causa de conversas do ambiente.
 
-Coordenadas físicas: área de trabalho de **0 a 400 mm**, tabuleiro de
-**50 a 300 mm**, casas de **31,25 mm**, origem da máquina em **0,0**, firmware
+Coordenadas físicas: área de trabalho de **0 a 400 mm**, tabuleiro centralizado
+de **75 a 325 mm**, casas de **31,25 mm**, origem da máquina em **0,0**, firmware
 do `Controle_XY.ino` a **80 passos/mm**. A configuração do canto físico do a1
 fica em **Ajustes da mesa**.
 

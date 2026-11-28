@@ -737,7 +737,7 @@
 
           <div class="tool-group">
             <span class="tool-label">Atalhos</span>
-            <button class="btn compact" type="button" data-preset="default">50–300</button>
+            <button class="btn compact" type="button" data-preset="default">75–325</button>
             <button class="btn compact" type="button" data-preset="center">Centralizar</button>
             <button class="btn compact" type="button" data-preset="full">Mesa inteira</button>
           </div>
@@ -770,11 +770,11 @@
             </div>
             <div class="field">
               <label for="boardX">Tabuleiro — X inicial</label>
-              <div class="input-row"><input type="number" id="boardX" min="0" max="2000" step="0.1" value="50"><span class="unit">mm</span></div>
+              <div class="input-row"><input type="number" id="boardX" min="0" max="2000" step="0.1" value="75"><span class="unit">mm</span></div>
             </div>
             <div class="field">
               <label for="boardY">Tabuleiro — Y inicial</label>
-              <div class="input-row"><input type="number" id="boardY" min="0" max="2000" step="0.1" value="50"><span class="unit">mm</span></div>
+              <div class="input-row"><input type="number" id="boardY" min="0" max="2000" step="0.1" value="75"><span class="unit">mm</span></div>
             </div>
           </div>
 
@@ -872,8 +872,8 @@
           <div>
             <div class="callout">
               <b>1. Confira a mesa.</b> A origem <code>0,0</code> é o canto inferior esquerdo.
-              X cresce para a direita e Y cresce para cima. O tabuleiro padrão fica de
-              <code>50 a 300 mm</code> nos dois eixos.
+              X cresce para a direita e Y cresce para cima. O tabuleiro centralizado fica de
+              <code>75 a 325 mm</code> nos dois eixos.
             </div>
             <div class="callout" style="margin-top:8px;">
               <b>2. Marque o contorno.</b> Comece pelo canto inicial do tabuleiro
@@ -920,8 +920,8 @@
       const DEFAULT = {
         tableW: 400,
         tableH: 400,
-        x0: 50,
-        y0: 50,
+        x0: 75,
+        y0: 75,
         sq: 31.25,
         orientation: 'bl',
         style: 'marking',
@@ -2081,8 +2081,8 @@
           Object.assign(state, {
             tableW: 400,
             tableH: 400,
-            x0: 50,
-            y0: 50,
+            x0: 75,
+            y0: 75,
             sq: 31.25,
           });
         } else if (name === 'center') {
