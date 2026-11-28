@@ -1942,6 +1942,10 @@ const PANEL_TEMPLATE = `
       externa ao tabuleiro no lado escolhido e assume que a peça foi retirada.
       Ajuste a folga ao diâmetro real das peças.
     </p>
+
+    <a class="btn compact" href="ferramentas/demarcar_tabuleiro.html" target="_blank" rel="noopener">
+      Abrir gabarito de marcação
+    </a>
   </details>
 </div>`;
 

@@ -34,6 +34,20 @@
    **X=20 mm** à esquerda ou **X=380 mm** à direita; **Y=42,0 a 323,3 mm**,
    em pontos de 31,25 mm.
 
+### Gabarito para desenhar o tabuleiro
+
+Abra **`ferramentas/demarcar_tabuleiro.html`** (ou o link “Abrir gabarito de
+marcação” em Ajustes da mesa). A ferramenta mostra a mesa em escala, as cotas,
+as coordenadas de cada linha e de cada casa, e permite baixar:
+
+- **SVG 1:1 do tabuleiro** (A3/plotter) para imprimir em 100% e usar como molde;
+- **SVG da mesa inteira**;
+- **CSV** com centro e limites das 64 casas.
+
+Ela usa a mesma origem do Controle_XY: `0,0` no canto inferior esquerdo, X para
+a direita e Y para cima. O padrão é mesa 400×400 mm, tabuleiro 50–300 mm e casas
+de 31,25 mm.
+
 ### Mãos livres e acessibilidade
 
 - Ative **Mãos livres** no painel Voz. Depois da primeira permissão do
@@ -96,12 +110,6 @@ A versão estática funciona sem instalar nada:
 O repositório não versiona as pastas `bin/`, `models/` e `vendor/` por causa do
 tamanho dos binários (Whisper, eSpeak e runtime da voz). A demo online não
 precisa delas; a cópia local do projeto já as contém.
-
-## Demonstrações de path tracing
-
-A pasta `demo-videos/` contém três vídeos (cavalo com desobstrução, roque e peão)
-e uma galeria para assistir: abra `demo-videos/index.html` ou os MP4s em
-`demo-videos/videos/`.
 
 ## Destaques
 

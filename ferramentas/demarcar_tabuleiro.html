@@ -1,0 +1,2209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gabarito do tabuleiro — Mesa XY</title>
+  <style>
+    :root {
+      --bg: #070b10;
+      --bg-2: #0b1219;
+      --panel: #101922;
+      --panel-2: #0d151d;
+      --line: rgba(255, 255, 255, 0.09);
+      --line-strong: rgba(255, 255, 255, 0.16);
+      --text: #eef4f9;
+      --muted: #93a3b4;
+      --muted-2: #6f8092;
+      --accent: #4ce3aa;
+      --accent-deep: #16b780;
+      --amber: #f2bb61;
+      --danger: #ff8585;
+      --radius: 15px;
+      --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(1000px 600px at 8% -8%, rgba(35, 93, 73, 0.3), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+    }
+
+    button, input, select { font: inherit; }
+
+    .app {
+      width: min(1500px, 100%);
+      margin: 0 auto;
+      padding: 22px 24px 40px;
+    }
+
+    .top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 18px;
+    }
+
+    .kicker {
+      color: #7fe7bf;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+    }
+
+    h1 {
+      margin: 8px 0 7px;
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 300;
+      letter-spacing: -0.035em;
+      line-height: 1.02;
+    }
+
+    h1 b { font-weight: 750; color: var(--accent); }
+
+    .top p {
+      max-width: 760px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 7px;
+      flex: 0 0 auto;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.035);
+      color: #dce8f1;
+      font-size: 11px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--line-strong);
+      background: rgba(255, 255, 255, 0.07);
+      transform: translateY(-1px);
+    }
+
+    .btn:active { transform: translateY(0); }
+
+    .btn.primary {
+      border-color: rgba(76, 227, 170, 0.34);
+      background: linear-gradient(180deg, rgba(76, 227, 170, 0.22), rgba(23, 157, 112, 0.16));
+      color: #eafff7;
+    }
+
+    .btn.primary:hover {
+      border-color: rgba(76, 227, 170, 0.55);
+      background: linear-gradient(180deg, rgba(76, 227, 170, 0.3), rgba(23, 157, 112, 0.22));
+    }
+
+    .btn.compact {
+      min-height: 31px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 10px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 382px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.038), rgba(255, 255, 255, 0.008) 55%),
+        var(--panel);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.28);
+    }
+
+    .stage {
+      min-width: 0;
+      padding: 12px;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      margin-bottom: 9px;
+    }
+
+    .tool-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tool-label {
+      margin-right: 2px;
+      color: var(--muted-2);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .segmented {
+      display: inline-flex;
+      gap: 2px;
+      padding: 2px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: rgba(0, 0, 0, 0.16);
+    }
+
+    .segmented button {
+      min-height: 28px;
+      padding: 4px 8px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted-2);
+      font-size: 9.5px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      color: #eafff7;
+      background: rgba(76, 227, 170, 0.13);
+      box-shadow: inset 0 0 0 1px rgba(76, 227, 170, 0.18);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 560px;
+      padding: 7px;
+      border-radius: 12px;
+      background:
+        radial-gradient(700px 500px at 50% 40%, rgba(40, 95, 75, 0.16), transparent 70%),
+        #081016;
+      border: 1px solid rgba(255, 255, 255, 0.055);
+      overflow: hidden;
+    }
+
+    #boardSvg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: calc(100vh - 245px);
+      min-height: 420px;
+      border-radius: 7px;
+    }
+
+    .readout {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+      padding: 5px 8px;
+      border: 1px solid rgba(76, 227, 170, 0.22);
+      border-radius: 8px;
+      background: rgba(7, 14, 18, 0.82);
+      color: #cdeee1;
+      font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+      font-size: 9.5px;
+      line-height: 1.35;
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+    }
+
+    .readout b { color: #fff; font-weight: 700; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      padding: 9px 3px 0;
+      color: var(--muted-2);
+      font-size: 9.5px;
+      font-weight: 600;
+    }
+
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+    .legend i {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .legend i.board { background: #4c7d67; }
+    .legend i.table { background: #0f1a22; border-color: rgba(76, 227, 170, 0.45); }
+    .legend i.accent { background: #ffd166; border-color: #ffd166; }
+
+    .side {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .side .panel { padding: 13px; }
+
+    .panel h2 {
+      margin: 0 0 10px;
+      color: #d6e6ee;
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 0.055em;
+      text-transform: uppercase;
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field { min-width: 0; }
+
+    .field label {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--muted-2);
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .input-row { display: flex; align-items: stretch; }
+
+    input[type="number"], select {
+      width: 100%;
+      height: 32px;
+      min-width: 0;
+      padding: 0 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.23);
+      color: var(--text);
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    input[type="number"]:focus, select:focus {
+      border-color: rgba(76, 227, 170, 0.48);
+      box-shadow: 0 0 0 2px rgba(76, 227, 170, 0.08);
+    }
+
+    .unit {
+      display: grid;
+      place-items: center;
+      flex: 0 0 27px;
+      border: 1px solid var(--line);
+      border-left: 0;
+      border-radius: 0 8px 8px 0;
+      color: var(--muted-2);
+      font-size: 8.5px;
+      font-weight: 700;
+    }
+
+    .input-row input { border-radius: 8px 0 0 8px; }
+
+    input[type="range"] {
+      width: 100%;
+      margin: 6px 0 0;
+      accent-color: var(--accent);
+    }
+
+    .range-value {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 4px;
+      color: var(--muted-2);
+      font-size: 8.5px;
+    }
+
+    .range-value b { color: var(--accent); font-weight: 700; }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 9px;
+    }
+
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px 10px;
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid var(--line);
+    }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #c6d4df;
+      font-size: 9.5px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle input { accent-color: var(--accent); width: 13px; height: 13px; }
+
+    .side-note {
+      margin: 8px 0 0;
+      color: var(--muted-2);
+      font-size: 9px;
+      line-height: 1.45;
+    }
+
+    .side-note b { color: #dce8f1; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .summary-item {
+      padding: 7px 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.13);
+      min-width: 0;
+    }
+
+    .summary-item small {
+      display: block;
+      color: var(--muted-2);
+      font-size: 7.5px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .summary-item b {
+      display: block;
+      margin-top: 2px;
+      color: #eef4f9;
+      font-size: 11px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .selected-box {
+      min-height: 106px;
+      padding: 9px;
+      border: 1px solid rgba(255, 209, 102, 0.22);
+      border-radius: 9px;
+      background: rgba(255, 209, 102, 0.045);
+    }
+
+    .selected-box .name {
+      color: #ffd166;
+      font-size: 22px;
+      font-weight: 750;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .selected-box .sub {
+      margin-top: 5px;
+      color: var(--muted-2);
+      font-size: 9px;
+      line-height: 1.45;
+    }
+
+    .selected-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 8px;
+      margin-top: 8px;
+    }
+
+    .selected-grid div {
+      color: #c8d8e3;
+      font-size: 9px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .selected-grid span { color: var(--muted-2); }
+
+    .empty-selected {
+      display: grid;
+      place-items: center;
+      min-height: 86px;
+      color: var(--muted-2);
+      font-size: 9.5px;
+      text-align: center;
+    }
+
+    .lower {
+      margin-top: 16px;
+      overflow: hidden;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 18px;
+      padding: 0 15px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tab {
+      position: relative;
+      padding: 12px 0 10px;
+      border: 0;
+      background: transparent;
+      color: var(--muted-2);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab.active { color: var(--text); }
+
+    .tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--accent), rgba(76, 227, 170, 0.25));
+    }
+
+    .tab-panel { display: none; padding: 14px 15px 16px; }
+    .tab-panel.active { display: block; }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 9px;
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      color: #d6e6ee;
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .panel-head p {
+      margin: 3px 0 0;
+      color: var(--muted-2);
+      font-size: 9px;
+      line-height: 1.45;
+    }
+
+    .table-scroll {
+      max-height: 310px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      scrollbar-width: thin;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      padding: 6px 7px;
+      background: #111c25;
+      color: var(--muted-2);
+      font-size: 8px;
+      font-weight: 750;
+      letter-spacing: 0.06em;
+      text-align: left;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 5px 7px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+      color: #cddbe5;
+      white-space: nowrap;
+    }
+
+    tr:hover td { background: rgba(255, 255, 255, 0.035); }
+    tr.selected-row td { background: rgba(255, 209, 102, 0.07); color: #ffe7b5; }
+
+    .num { color: var(--muted-2); font-family: ui-monospace, Consolas, monospace; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .lines-table td:first-child { color: var(--accent); font-weight: 700; }
+
+    .callout {
+      padding: 10px 12px;
+      border: 1px solid rgba(76, 227, 170, 0.18);
+      border-radius: 9px;
+      background: rgba(76, 227, 170, 0.045);
+      color: #b8d9cb;
+      font-size: 9.5px;
+      line-height: 1.55;
+    }
+
+    .callout b { color: #e8fff6; }
+    .callout code { color: #d9fff0; font-family: ui-monospace, Consolas, monospace; }
+
+    .footer {
+      margin-top: 18px;
+      color: var(--muted-2);
+      font-size: 9px;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    .footer b { color: var(--muted); font-weight: 600; }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 50;
+      padding: 9px 12px;
+      border: 1px solid rgba(76, 227, 170, 0.3);
+      border-radius: 9px;
+      background: rgba(10, 20, 18, 0.96);
+      color: #d9fff0;
+      font-size: 10.5px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: 0.22s ease;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .print-note { display: none; }
+
+    @media (max-width: 1050px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+      .side { display: grid; grid-template-columns: 1fr 1fr; }
+      .side .panel:first-child { grid-column: 1 / -1; }
+      .canvas-wrap { min-height: 460px; }
+      #boardSvg { max-height: none; }
+    }
+
+    @media (max-width: 700px) {
+      .app { padding: 16px 12px 28px; }
+      .top { flex-direction: column; }
+      .top-actions { justify-content: flex-start; }
+      .side { grid-template-columns: 1fr; }
+      .fields { grid-template-columns: 1fr 1fr; }
+      .two-col { grid-template-columns: 1fr; }
+      .canvas-wrap { min-height: 360px; padding: 3px; }
+      .readout { top: 5px; right: 5px; font-size: 8px; }
+      .legend { gap: 9px; }
+      .tab { font-size: 9.5px; }
+    }
+
+    @media print {
+      @page { size: A4 landscape; margin: 9mm; }
+
+      body {
+        background: #fff !important;
+        color: #111 !important;
+      }
+
+      .app { width: 100%; max-width: none; padding: 0; }
+      .top { margin: 0 0 6mm; }
+      h1 { color: #111; font-size: 20pt; }
+      h1 b { color: #111; }
+      .kicker, .top p { color: #444; }
+      .top-actions, .side, .stage-toolbar, .lower, .legend, .footer, .readout, .toast {
+        display: none !important;
+      }
+      .layout { display: block; }
+      .stage { border: 0; padding: 0; background: #fff; box-shadow: none; }
+      .canvas-wrap {
+        background: #fff;
+        border: 0;
+        min-height: 0;
+        padding: 0;
+        overflow: visible;
+      }
+      #boardSvg {
+        width: 100%;
+        max-height: none;
+        min-height: 0;
+      }
+      .print-note {
+        display: block;
+        margin-top: 4mm;
+        color: #333;
+        font-size: 9pt;
+        line-height: 1.4;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div>
+        <div class="kicker">MESA XY · GABARITO DE MARCAÇÃO</div>
+        <h1>Demarcar o <b>tabuleiro</b></h1>
+        <p>
+          Ajuste as medidas da mesa e do tabuleiro. O desenho, as linhas e as coordenadas
+          de cada casa são atualizados na hora. Use o SVG 1:1 para imprimir/plotar e o CSV
+          para conferir casa por casa.
+        </p>
+      </div>
+      <div class="top-actions">
+        <button class="btn primary" id="svgBoardBtn" type="button">SVG do tabuleiro</button>
+        <button class="btn" id="svgTableBtn" type="button">SVG da mesa</button>
+        <button class="btn" id="csvBtn" type="button">CSV das casas</button>
+        <button class="btn" id="printBtn" type="button">Imprimir</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel stage">
+        <div class="stage-toolbar">
+          <div class="tool-group">
+            <span class="tool-label">Ver</span>
+            <div class="segmented" role="group" aria-label="Área visível">
+              <button type="button" data-view="table" class="active">Mesa inteira</button>
+              <button type="button" data-view="board">Só tabuleiro</button>
+            </div>
+          </div>
+
+          <div class="tool-group">
+            <span class="tool-label">Estilo</span>
+            <select id="styleSelect" aria-label="Estilo do desenho">
+              <option value="marking">Marcação (P&amp;B)</option>
+              <option value="color">Colorido</option>
+            </select>
+          </div>
+
+          <div class="tool-group">
+            <span class="tool-label">Atalhos</span>
+            <button class="btn compact" type="button" data-preset="default">50–300</button>
+            <button class="btn compact" type="button" data-preset="center">Centralizar</button>
+            <button class="btn compact" type="button" data-preset="full">Mesa inteira</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <svg id="boardSvg" role="img" aria-label="Gabarito da mesa e do tabuleiro"></svg>
+          <div class="readout" id="readout">Mova o mouse sobre a mesa</div>
+        </div>
+
+        <div class="legend">
+          <span><i class="table"></i>Mesa / área de trabalho</span>
+          <span><i class="board"></i>Tabuleiro 8×8</span>
+          <span><i class="accent"></i>Casa selecionada / mira</span>
+          <span>Origem <b>0,0</b> no canto inferior esquerdo</span>
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="panel">
+          <h2>Medidas</h2>
+          <div class="fields">
+            <div class="field">
+              <label for="tableW">Mesa — largura X</label>
+              <div class="input-row"><input type="number" id="tableW" min="50" max="2000" step="0.1" value="400"><span class="unit">mm</span></div>
+            </div>
+            <div class="field">
+              <label for="tableH">Mesa — profundidade Y</label>
+              <div class="input-row"><input type="number" id="tableH" min="50" max="2000" step="0.1" value="400"><span class="unit">mm</span></div>
+            </div>
+            <div class="field">
+              <label for="boardX">Tabuleiro — X inicial</label>
+              <div class="input-row"><input type="number" id="boardX" min="0" max="2000" step="0.1" value="50"><span class="unit">mm</span></div>
+            </div>
+            <div class="field">
+              <label for="boardY">Tabuleiro — Y inicial</label>
+              <div class="input-row"><input type="number" id="boardY" min="0" max="2000" step="0.1" value="50"><span class="unit">mm</span></div>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:9px;">
+            <label for="squareSize">Tamanho da casa</label>
+            <div class="input-row"><input type="number" id="squareSize" min="5" max="100" step="0.01" value="31.25"><span class="unit">mm</span></div>
+            <input type="range" id="squareRange" min="10" max="60" step="0.25" value="31.25">
+            <div class="range-value"><span>10 mm</span><span>Lado do tabuleiro: <b id="sideValue">250,00 mm</b></span><span>60 mm</span></div>
+          </div>
+
+          <div class="field" style="margin-top:9px;">
+            <label for="orientation">Orientação do a1</label>
+            <select id="orientation">
+              <option value="bl">a1 no canto inferior esquerdo</option>
+              <option value="br">a1 no canto inferior direito</option>
+              <option value="tl">a1 no canto superior esquerdo</option>
+              <option value="tr">a1 no canto superior direito</option>
+            </select>
+          </div>
+
+          <div class="toggle-grid">
+            <label class="toggle"><input type="checkbox" id="showLabels" checked> Nomes das casas</label>
+            <label class="toggle"><input type="checkbox" id="showCenters" checked> Centros</label>
+            <label class="toggle"><input type="checkbox" id="showCoords"> Coordenadas no centro</label>
+            <label class="toggle"><input type="checkbox" id="showDims" checked> Cotas / margens</label>
+            <label class="toggle"><input type="checkbox" id="showTicks" checked> Réguas</label>
+            <label class="toggle"><input type="checkbox" id="measure" checked> Mira do mouse</label>
+          </div>
+          <p class="side-note">
+            O lado do tabuleiro é sempre <b>8 × casa</b>. O retângulo do tabuleiro começa em
+            <b>X inicial / Y inicial</b> e cresce para a direita e para cima.
+          </p>
+        </section>
+
+        <section class="panel">
+          <h2>Casa selecionada</h2>
+          <div class="selected-box" id="selectedBox">
+            <div class="empty-selected">Clique em uma casa do desenho<br>ou em uma linha da tabela.</div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Resumo</h2>
+          <div class="summary-grid" id="summaryGrid"></div>
+          <p class="side-note" id="fitNote"></p>
+        </section>
+      </aside>
+    </main>
+
+    <section class="panel lower">
+      <div class="tabs" role="tablist">
+        <button class="tab active" type="button" data-tab="lines">Linhas de marcação</button>
+        <button class="tab" type="button" data-tab="squares">Coordenadas das casas</button>
+        <button class="tab" type="button" data-tab="how">Como marcar</button>
+      </div>
+
+      <div class="tab-panel active" id="tab-lines">
+        <div class="panel-head">
+          <div>
+            <h2>Linhas do tabuleiro</h2>
+            <p>Use estas coordenadas para riscar as 7 linhas internas e o contorno.</p>
+          </div>
+          <button class="btn compact" type="button" id="copyLinesBtn">Copiar linhas</button>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Linha</th><th>Fixa em</th><th>Vai de</th><th>Até</th><th>Comprimento</th></tr>
+            </thead>
+            <tbody id="linesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-squares">
+        <div class="panel-head">
+          <div>
+            <h2>Coordenadas das 64 casas</h2>
+            <p>Centro, limites e lado de cada casa. Clique em uma linha para destacar no desenho.</p>
+          </div>
+          <button class="btn compact" type="button" id="copySquaresBtn">Copiar CSV</button>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Casa</th><th>Centro X</th><th>Centro Y</th><th>X mín.</th><th>X máx.</th><th>Y mín.</th><th>Y máx.</th><th>Lado</th></tr>
+            </thead>
+            <tbody id="squaresBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-how">
+        <div class="two-col">
+          <div>
+            <div class="callout">
+              <b>1. Confira a mesa.</b> A origem <code>0,0</code> é o canto inferior esquerdo.
+              X cresce para a direita e Y cresce para cima. O tabuleiro padrão fica de
+              <code>50 a 300 mm</code> nos dois eixos.
+            </div>
+            <div class="callout" style="margin-top:8px;">
+              <b>2. Marque o contorno.</b> Comece pelo canto inicial do tabuleiro
+              (<code>X inicial, Y inicial</code>), marque o lado de <code>250 mm</code> e feche
+              o quadrado. Confira as duas diagonais antes de riscar as linhas internas.
+            </div>
+          </div>
+          <div>
+            <div class="callout">
+              <b>3. Divida as 8 casas.</b> Cada casa tem o lado indicado em “Tamanho da casa”
+              (padrão <code>31,25 mm</code>). Marque as linhas verticais e horizontais usando
+              a aba “Linhas de marcação”.
+            </div>
+            <div class="callout" style="margin-top:8px;">
+              <b>4. Imprima em 1:1.</b> Baixe o <b>SVG do tabuleiro</b> e imprima em
+              <code>100%</code> (sem “ajustar à página”) em A3/plotter. A régua de 100 mm no
+              rodapé do SVG serve para conferir a escala. Para a mesa inteira, use o SVG da mesa.
+            </div>
+          </div>
+        </div>
+        <p class="print-note">
+          Para marcação em 1:1, prefira o SVG baixado e imprima em 100%. Esta impressão é uma
+          referência visual e pode ser reduzida pelo navegador.
+        </p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <b>Mesa XY · gabarito de marcação.</b> Unidades em milímetros. Casas de xadrez:
+      a1 escura, h8 clara. O SVG exportado usa milímetros reais no arquivo.
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const FILES = 'abcdefgh';
+      const PAD_TABLE = 24;
+      const PAD_BOARD = 13;
+      const DEFAULT = {
+        tableW: 400,
+        tableH: 400,
+        x0: 50,
+        y0: 50,
+        sq: 31.25,
+        orientation: 'bl',
+        style: 'marking',
+        view: 'table',
+        showLabels: true,
+        showCenters: true,
+        showCoords: false,
+        showDims: true,
+        showTicks: true,
+        measure: true,
+      };
+
+      const state = { ...DEFAULT };
+      let selected = null;
+      let hovered = null;
+      let toastTimer = null;
+
+      const $ = (id) => document.getElementById(id);
+
+      const el = (tag, attrs = {}, text = null) => {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [key, value] of Object.entries(attrs)) {
+          if (value === null || value === undefined) continue;
+          node.setAttribute(key, value);
+        }
+        if (text !== null) node.textContent = text;
+        return node;
+      };
+
+      const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+      const fmt1 = (value) =>
+        Number(value).toLocaleString('pt-BR', {
+          minimumFractionDigits: 1,
+          maximumFractionDigits: 1,
+        });
+
+      const fmt2 = (value) =>
+        Number(value).toLocaleString('pt-BR', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+
+      const fmtMm = (value, digits = 2) =>
+        `${digits === 1 ? fmt1(value) : fmt2(value)} mm`;
+
+      const side = () => state.sq * 8;
+
+      const boardBounds = () => ({
+        xmin: state.x0,
+        xmax: state.x0 + side(),
+        ymin: state.y0,
+        ymax: state.y0 + side(),
+      });
+
+      const palette = () =>
+        state.style === 'marking'
+          ? {
+              bg: '#ffffff',
+              table: '#f7f7f7',
+              tableLine: '#3f3f3f',
+              light: '#ffffff',
+              dark: '#d8d8d8',
+              grid: '#151515',
+              border: '#111111',
+              text: '#111111',
+              muted: '#555555',
+              accent: '#b3261e',
+              accentSoft: 'rgba(179, 38, 30, 0.12)',
+              tick: '#333333',
+            }
+          : {
+              bg: '#081016',
+              table: '#0f1a22',
+              tableLine: 'rgba(76, 227, 170, 0.35)',
+              light: '#eadcbe',
+              dark: '#4b7c66',
+              grid: 'rgba(255, 255, 255, 0.38)',
+              border: '#d9fff0',
+              text: '#eef4f9',
+              muted: '#93a3b4',
+              accent: '#ffd166',
+              accentSoft: 'rgba(255, 209, 102, 0.1)',
+              tick: '#93a3b4',
+            };
+
+      function cellRect(fileIdx, rankIdx) {
+        const col = state.orientation.endsWith('r') ? 7 - fileIdx : fileIdx;
+        const row = state.orientation.startsWith('t') ? 7 - rankIdx : rankIdx;
+        const x = state.x0 + col * state.sq;
+        const y = state.y0 + row * state.sq;
+        return {
+          fileIdx,
+          rankIdx,
+          col,
+          row,
+          x,
+          y,
+          cx: x + state.sq / 2,
+          cy: y + state.sq / 2,
+          name: FILES[fileIdx] + String(rankIdx + 1),
+          dark: (fileIdx + rankIdx) % 2 === 0,
+        };
+      }
+
+      function squareAt(x, y) {
+        const b = boardBounds();
+        if (x < b.xmin || x >= b.xmax || y < b.ymin || y >= b.ymax) return null;
+        const col = Math.floor((x - state.x0) / state.sq);
+        const row = Math.floor((y - state.y0) / state.sq);
+        if (col < 0 || col > 7 || row < 0 || row > 7) return null;
+        const fileIdx = state.orientation.endsWith('r') ? 7 - col : col;
+        const rankIdx = state.orientation.startsWith('t') ? 7 - row : row;
+        return cellRect(fileIdx, rankIdx);
+      }
+
+      function geometry(area) {
+        const isBoard = area === 'board';
+        const pad = isBoard ? PAD_BOARD : PAD_TABLE;
+        const b = boardBounds();
+        const sx = isBoard
+          ? (x) => pad + (x - b.xmin)
+          : (x) => pad + x;
+        const sy = isBoard
+          ? (y) => pad + (b.ymax - y)
+          : (y) => pad + state.tableH - y;
+        const viewW = isBoard ? side() + pad * 2 : state.tableW + pad * 2;
+        const viewH = isBoard ? side() + pad * 2 : state.tableH + pad * 2;
+        return { area, isBoard, pad, sx, sy, viewW, viewH, b };
+      }
+
+      function clampState() {
+        state.tableW = clamp(Number(state.tableW) || DEFAULT.tableW, 100, 2000);
+        state.tableH = clamp(Number(state.tableH) || DEFAULT.tableH, 100, 2000);
+        state.sq = clamp(Number(state.sq) || DEFAULT.sq, 5, Math.min(state.tableW, state.tableH) / 8);
+        state.x0 = clamp(Number(state.x0) || 0, 0, Math.max(0, state.tableW - side()));
+        state.y0 = clamp(Number(state.y0) || 0, 0, Math.max(0, state.tableH - side()));
+      }
+
+      function syncInputs() {
+        $('tableW').value = String(Number(state.tableW.toFixed(2)));
+        $('tableH').value = String(Number(state.tableH.toFixed(2)));
+        $('boardX').value = String(Number(state.x0.toFixed(2)));
+        $('boardY').value = String(Number(state.y0.toFixed(2)));
+        $('squareSize').value = String(Number(state.sq.toFixed(2)));
+        $('squareRange').value = String(state.sq);
+        $('sideValue').textContent = fmtMm(side());
+        $('orientation').value = state.orientation;
+        $('styleSelect').value = state.style;
+        $('showLabels').checked = state.showLabels;
+        $('showCenters').checked = state.showCenters;
+        $('showCoords').checked = state.showCoords;
+        $('showDims').checked = state.showDims;
+        $('showTicks').checked = state.showTicks;
+        $('measure').checked = state.measure;
+        document.querySelectorAll('[data-view]').forEach((button) => {
+          button.classList.toggle('active', button.dataset.view === state.view);
+        });
+      }
+
+      function toast(message) {
+        const box = $('toast');
+        box.textContent = message;
+        box.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => box.classList.remove('show'), 2200);
+      }
+
+      /* ------------------------------------------------------------------ */
+      /* SVG                                                                */
+      /* ------------------------------------------------------------------ */
+
+      function addBackground(svg, geo, p) {
+        svg.appendChild(
+          el('rect', {
+            x: 0,
+            y: 0,
+            width: geo.viewW,
+            height: geo.viewH,
+            fill: p.bg,
+          })
+        );
+      }
+
+      function addTitle(svg, geo, p) {
+        const text = svgElText(
+          geo.pad,
+          Math.max(6, geo.pad - 8),
+          geo.isBoard
+            ? 'Tabuleiro · 8 × 8 casas'
+            : 'Mesa XY · área de trabalho',
+          {
+            fill: p.muted,
+            'font-size': 3.8,
+            'font-weight': 700,
+            'letter-spacing': '0.04em',
+          }
+        );
+        svg.appendChild(text);
+      }
+
+      function svgElText(x, y, text, attrs = {}) {
+        const node = el('text', { x, y, ...attrs }, text);
+        return node;
+      }
+
+      function addTable(svg, geo, p) {
+        const { pad, sx, sy } = geo;
+        const x = sx(0);
+        const y = sy(state.tableH);
+        svg.appendChild(
+          el('rect', {
+            x,
+            y,
+            width: state.tableW,
+            height: state.tableH,
+            fill: p.table,
+            stroke: p.tableLine,
+            'stroke-width': 0.55,
+          })
+        );
+
+        // Origem 0,0
+        svg.appendChild(
+          el('circle', {
+            cx: sx(0),
+            cy: sy(0),
+            r: 1.2,
+            fill: p.accent,
+          })
+        );
+        svg.appendChild(
+          svgElText(sx(0) + 3.5, sy(0) - 3.5, '0,0', {
+            fill: p.accent,
+            'font-size': 3.2,
+            'font-weight': 700,
+          })
+        );
+
+        if (!state.showTicks) return;
+
+        const step = 10;
+        const major = 50;
+
+        // Régua inferior
+        for (let xMm = 0; xMm <= state.tableW + 0.001; xMm += step) {
+          const isMajor = Math.abs(xMm % major) < 0.001;
+          const px = sx(xMm);
+          const py = sy(0);
+          svg.appendChild(
+            el('line', {
+              x1: px,
+              y1: py + 1.5,
+              x2: px,
+              y2: py + (isMajor ? 6 : 3.2),
+              stroke: p.tick,
+              'stroke-width': isMajor ? 0.38 : 0.22,
+            })
+          );
+          if (isMajor && Math.abs(xMm - state.tableW) > 0.001) {
+            svg.appendChild(
+              svgElText(px, py + 10.5, String(Math.round(xMm)), {
+                fill: p.muted,
+                'font-size': 3.2,
+                'text-anchor': 'middle',
+              })
+            );
+          }
+        }
+
+        // Régua esquerda
+        for (let yMm = 0; yMm <= state.tableH + 0.001; yMm += step) {
+          const isMajor = Math.abs(yMm % major) < 0.001;
+          const px = sx(0);
+          const py = sy(yMm);
+          svg.appendChild(
+            el('line', {
+              x1: px - 1.5,
+              y1: py,
+              x2: px - (isMajor ? 6 : 3.2),
+              y2: py,
+              stroke: p.tick,
+              'stroke-width': isMajor ? 0.38 : 0.22,
+            })
+          );
+          if (isMajor && Math.abs(yMm - state.tableH) > 0.001) {
+            svg.appendChild(
+              svgElText(px - 8.5, py + 1.1, String(Math.round(yMm)), {
+                fill: p.muted,
+                'font-size': 3.2,
+                'text-anchor': 'end',
+              })
+            );
+          }
+        }
+
+        // Limites da mesa
+        svg.appendChild(
+          svgElText(sx(state.tableW), sy(0) + 10.5, String(Math.round(state.tableW)), {
+            fill: p.muted,
+            'font-size': 3.2,
+            'text-anchor': 'middle',
+          })
+        );
+        svg.appendChild(
+          svgElText(sx(0) - 8.5, sy(state.tableH) + 1.1, String(Math.round(state.tableH)), {
+            fill: p.muted,
+            'font-size': 3.2,
+            'text-anchor': 'end',
+          })
+        );
+      }
+
+      function addBoard(svg, geo, p, { screen = false } = {}) {
+        const { sx, sy, b } = geo;
+        const x = sx(b.xmin);
+        const y = sy(b.ymax);
+        const s = side();
+
+        // Fundo do tabuleiro + sombra simples
+        svg.appendChild(
+          el('rect', {
+            x: x + 0.9,
+            y: y + 0.9,
+            width: s,
+            height: s,
+            fill: 'rgba(0,0,0,0.18)',
+            opacity: 0.55,
+          })
+        );
+
+        const cells = [];
+        for (let rank = 0; rank < 8; rank += 1) {
+          for (let file = 0; file < 8; file += 1) {
+            const cell = cellRect(file, rank);
+            const rx = sx(cell.x);
+            const ry = sy(cell.y + state.sq);
+            cells.push({ cell, rx, ry });
+            const rect = el('rect', {
+              x: rx,
+              y: ry,
+              width: state.sq,
+              height: state.sq,
+              fill: cell.dark ? p.dark : p.light,
+            });
+            if (screen) {
+              rect.dataset.square = cell.name;
+            }
+            svg.appendChild(rect);
+          }
+        }
+
+        // Linhas internas e borda
+        for (let i = 0; i <= 8; i += 1) {
+          const px = sx(b.xmin + i * state.sq);
+          svg.appendChild(
+            el('line', {
+              x1: px,
+              y1: y,
+              x2: px,
+              y2: y + s,
+              stroke: p.grid,
+              'stroke-width': i === 0 || i === 8 ? 0.75 : 0.28,
+            })
+          );
+          const py = sy(b.ymin + i * state.sq);
+          svg.appendChild(
+            el('line', {
+              x1: x,
+              y1: py,
+              x2: x + s,
+              y2: py,
+              stroke: p.grid,
+              'stroke-width': i === 0 || i === 8 ? 0.75 : 0.28,
+            })
+          );
+        }
+
+        // Nomes das casas
+        if (state.showLabels) {
+          for (const { cell, rx, ry } of cells) {
+            svg.appendChild(
+              svgElText(
+                rx + state.sq / 2,
+                ry + state.sq / 2 + 1.45,
+                cell.name,
+                {
+                  fill: p.text,
+                  'font-size': Math.max(2.8, state.sq * 0.16),
+                  'font-weight': 750,
+                  'text-anchor': 'middle',
+                  opacity: cell.dark ? 0.9 : 0.82,
+                }
+              )
+            );
+          }
+        }
+
+        // Centro das casas
+        if (state.showCenters) {
+          for (const { cell, rx, ry } of cells) {
+            const cx = rx + state.sq / 2;
+            const cy = ry + state.sq / 2;
+            const arm = Math.max(0.7, state.sq * 0.035);
+            svg.appendChild(
+              el('path', {
+                d: `M${cx - arm} ${cy} L${cx + arm} ${cy} M${cx} ${cy - arm} L${cx} ${cy + arm}`,
+                stroke: p.text,
+                'stroke-width': 0.22,
+                opacity: 0.55,
+              })
+            );
+          }
+        }
+
+        // Coordenadas no centro
+        if (state.showCoords) {
+          for (const { cell, rx, ry } of cells) {
+            const cx = rx + state.sq / 2;
+            const cy = ry + state.sq / 2;
+            svg.appendChild(
+              svgElText(cx, cy + state.sq * 0.22, fmt1(cell.cx), {
+                fill: p.muted,
+                'font-size': Math.max(2, state.sq * 0.09),
+                'text-anchor': 'middle',
+                opacity: 0.85,
+              })
+            );
+            svg.appendChild(
+              svgElText(cx, cy + state.sq * 0.31, fmt1(cell.cy), {
+                fill: p.muted,
+                'font-size': Math.max(2, state.sq * 0.09),
+                'text-anchor': 'middle',
+                opacity: 0.85,
+              })
+            );
+          }
+        }
+
+        // Rótulos externos a–h / 1–8
+        const labelGap = Math.max(3.3, state.sq * 0.18);
+        for (let file = 0; file < 8; file += 1) {
+          const cell = cellRect(file, 0);
+          const px = sx(cell.x + state.sq / 2);
+          svg.appendChild(
+            svgElText(px, y + s + labelGap + 2.2, FILES[file], {
+              fill: p.text,
+              'font-size': Math.max(3.4, state.sq * 0.19),
+              'font-weight': 750,
+              'text-anchor': 'middle',
+            })
+          );
+        }
+        for (let rank = 0; rank < 8; rank += 1) {
+          const cell = cellRect(0, rank);
+          const py = sy(cell.y + state.sq / 2);
+          svg.appendChild(
+            svgElText(x - labelGap, py + 1.5, String(rank + 1), {
+              fill: p.text,
+              'font-size': Math.max(3.4, state.sq * 0.19),
+              'font-weight': 750,
+              'text-anchor': 'end',
+            })
+          );
+        }
+
+        // Destaque de a1
+        const a1 = cellRect(0, 0);
+        svg.appendChild(
+          el('circle', {
+            cx: sx(a1.cx),
+            cy: sy(a1.cy),
+            r: Math.max(1.2, state.sq * 0.06),
+            fill: 'none',
+            stroke: p.accent,
+            'stroke-width': 0.45,
+          })
+        );
+
+        if (state.showDims) {
+          addDimensions(svg, geo, p, x, y, s);
+        }
+      }
+
+      function addDimensions(svg, geo, p, x, y, s) {
+        const { sx, sy } = geo;
+        const dimY = y - 4.2;
+        const dimX = x - 4.2;
+
+        // Largura do tabuleiro
+        svg.appendChild(
+          el('line', {
+            x1: x,
+            y1: dimY,
+            x2: x + s,
+            y2: dimY,
+            stroke: p.muted,
+            'stroke-width': 0.28,
+          })
+        );
+        for (const px of [x, x + s]) {
+          svg.appendChild(
+            el('line', {
+              x1: px,
+              y1: dimY - 1.2,
+              x2: px,
+              y2: dimY + 1.2,
+              stroke: p.muted,
+              'stroke-width': 0.28,
+            })
+          );
+        }
+        svg.appendChild(
+          svgElText(x + s / 2, dimY - 1.4, fmtMm(s), {
+            fill: p.muted,
+            'font-size': 3,
+            'text-anchor': 'middle',
+            'font-weight': 650,
+          })
+        );
+
+        // Altura do tabuleiro
+        svg.appendChild(
+          el('line', {
+            x1: dimX,
+            y1: y,
+            x2: dimX,
+            y2: y + s,
+            stroke: p.muted,
+            'stroke-width': 0.28,
+          })
+        );
+        for (const py of [y, y + s]) {
+          svg.appendChild(
+            el('line', {
+              x1: dimX - 1.2,
+              y1: py,
+              x2: dimX + 1.2,
+              y2: py,
+              stroke: p.muted,
+              'stroke-width': 0.28,
+            })
+          );
+        }
+        svg.appendChild(
+          svgElText(dimX - 1.4, y + s / 2, fmtMm(s), {
+            fill: p.muted,
+            'font-size': 3,
+            'text-anchor': 'middle',
+            'font-weight': 650,
+            transform: `rotate(-90 ${dimX - 1.4} ${y + s / 2})`,
+          })
+        );
+
+        // Margens
+        const b = boardBounds();
+        const marginLeft = b.xmin;
+        const marginBottom = b.ymin;
+        const marginRight = state.tableW - b.xmax;
+        const marginTop = state.tableH - b.ymax;
+
+        svg.appendChild(
+          svgElText(sx(b.xmin) + 1.5, sy(b.ymin) + s + 7.5, `X0 ${fmt1(marginLeft)}`, {
+            fill: p.muted,
+            'font-size': 2.8,
+            'font-weight': 650,
+          })
+        );
+        svg.appendChild(
+          svgElText(sx(b.xmax) - 1.5, sy(b.ymax) - 2.5, `margem ${fmt1(marginRight)}`, {
+            fill: p.muted,
+            'font-size': 2.8,
+            'text-anchor': 'end',
+            'font-weight': 650,
+          })
+        );
+        svg.appendChild(
+          svgElText(sx(b.xmin) + 1.5, sy(b.ymin) + 4.2, `Y0 ${fmt1(marginBottom)}`, {
+            fill: p.muted,
+            'font-size': 2.8,
+            'font-weight': 650,
+          })
+        );
+        svg.appendChild(
+          svgElText(sx(b.xmax) - 1.5, sy(b.ymax) + s - 3, `topo ${fmt1(marginTop)}`, {
+            fill: p.muted,
+            'font-size': 2.8,
+            'text-anchor': 'end',
+            'font-weight': 650,
+          })
+        );
+      }
+
+      function addCalibrationRuler(svg, geo, p) {
+        // No SVG só do tabuleiro o espaço inferior é curto; o próprio lado do
+        // tabuleiro (250 mm) serve de conferência de escala.
+        if (geo.isBoard) return;
+        const { pad, viewW, viewH } = geo;
+        const y = viewH - 4.5;
+        const x0 = Math.min(pad, 8);
+        const x1 = Math.min(viewW - 8, x0 + 100);
+        const length = x1 - x0;
+        if (length < 40) return;
+
+        svg.appendChild(
+          el('line', {
+            x1: x0,
+            y1: y,
+            x2: x1,
+            y2: y,
+            stroke: p.tick,
+            'stroke-width': 0.4,
+          })
+        );
+        for (let i = 0; i <= length; i += 10) {
+          const x = x0 + i;
+          svg.appendChild(
+            el('line', {
+              x1: x,
+              y1: y - 1,
+              x2: x,
+              y2: y + 1,
+              stroke: p.tick,
+              'stroke-width': i % 50 === 0 ? 0.32 : 0.2,
+            })
+          );
+        }
+        svg.appendChild(
+          svgElText(x1 + 2, y + 1.1, `${fmt1(length)} mm`, {
+            fill: p.muted,
+            'font-size': 2.8,
+            'font-weight': 600,
+          })
+        );
+        svg.appendChild(
+          svgElText(x0, y - 2.2, 'régua de calibração', {
+            fill: p.muted,
+            'font-size': 2.5,
+          })
+        );
+      }
+
+      function addCropMarks(svg, geo, p) {
+        const { pad } = geo;
+        const x0 = pad;
+        const y0 = pad;
+        const x1 = pad + state.tableW;
+        const y1 = pad + state.tableH;
+        const arm = 4;
+        const lines = [
+          [x0, y0, x0 - arm, y0],
+          [x0, y0, x0, y0 - arm],
+          [x1, y0, x1 + arm, y0],
+          [x1, y0, x1, y0 - arm],
+          [x0, y1, x0 - arm, y1],
+          [x0, y1, x0, y1 + arm],
+          [x1, y1, x1 + arm, y1],
+          [x1, y1, x1, y1 + arm],
+        ];
+        for (const [a, b, c, d] of lines) {
+          svg.appendChild(
+            el('line', {
+              x1: a,
+              y1: b,
+              x2: c,
+              y2: d,
+              stroke: p.tick,
+              'stroke-width': 0.25,
+            })
+          );
+        }
+      }
+
+      function addCursor(svg, geo, p) {
+        const group = el('g', { id: 'cursorGroup', opacity: 0, 'pointer-events': 'none' });
+        const v = el('line', {
+          id: 'cursorV',
+          x1: 0,
+          y1: 0,
+          x2: 0,
+          y2: 0,
+          stroke: p.accent,
+          'stroke-width': 0.35,
+          'stroke-dasharray': '2 2',
+        });
+        const h = el('line', {
+          id: 'cursorH',
+          x1: 0,
+          y1: 0,
+          x2: 0,
+          y2: 0,
+          stroke: p.accent,
+          'stroke-width': 0.35,
+          'stroke-dasharray': '2 2',
+        });
+        const dot = el('circle', {
+          id: 'cursorDot',
+          cx: 0,
+          cy: 0,
+          r: 0.8,
+          fill: p.accent,
+          stroke: p.bg,
+          'stroke-width': 0.25,
+        });
+        group.append(v, h, dot);
+        svg.appendChild(group);
+      }
+
+      function addSelection(svg, geo, p) {
+        const hover = el('rect', {
+          id: 'hoverRect',
+          x: 0,
+          y: 0,
+          width: 0,
+          height: 0,
+          fill: 'none',
+          stroke: p.accent,
+          'stroke-width': 0.7,
+          'stroke-dasharray': '1.5 1.2',
+          opacity: 0,
+          'pointer-events': 'none',
+        });
+        const selectedRect = el('rect', {
+          id: 'selectedRect',
+          x: 0,
+          y: 0,
+          width: 0,
+          height: 0,
+          fill: 'none',
+          stroke: p.accent,
+          'stroke-width': 1,
+          opacity: 0,
+          'pointer-events': 'none',
+        });
+        svg.append(hover, selectedRect);
+      }
+
+      function buildSvg(svg, area, { screen = false } = {}) {
+        const p = palette();
+        const geo = geometry(area);
+        svg.replaceChildren();
+        svg.setAttribute('viewBox', `0 0 ${geo.viewW} ${geo.viewH}`);
+        svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+
+        addBackground(svg, geo, p);
+        addTitle(svg, geo, p);
+
+        if (!geo.isBoard) {
+          addTable(svg, geo, p);
+          addCropMarks(svg, geo, p);
+        }
+
+        addBoard(svg, geo, p, { screen });
+        addCalibrationRuler(svg, geo, p);
+
+        if (screen) {
+          addSelection(svg, geo, p);
+          addCursor(svg, geo, p);
+          if (state.view === 'board') {
+            const x = geo.sx(geo.b.xmin) - 11;
+            const y = geo.sy(geo.b.ymax) - 11;
+            svg.setAttribute(
+              'viewBox',
+              `${x} ${y} ${side() + 22} ${side() + 22}`
+            );
+          }
+          placeSelection();
+          placeHover();
+        }
+
+        return { geo, p };
+      }
+
+      function render() {
+        clampState();
+        const svg = $('boardSvg');
+        buildSvg(svg, 'table', { screen: true });
+        renderSummary();
+        renderLinesTable();
+        renderSquaresTable();
+        renderSelected();
+      }
+
+      /* ------------------------------------------------------------------ */
+      /* Seleção / mouse                                                    */
+      /* ------------------------------------------------------------------ */
+
+      function placeSelection() {
+        const svg = $('boardSvg');
+        const rect = svg.querySelector('#selectedRect');
+        if (!rect) return;
+        if (!selected) {
+          rect.setAttribute('opacity', '0');
+          return;
+        }
+        const geo = geometry('table');
+        const x = geo.sx(selected.x);
+        const y = geo.sy(selected.y + state.sq);
+        rect.setAttribute('x', x);
+        rect.setAttribute('y', y);
+        rect.setAttribute('width', state.sq);
+        rect.setAttribute('height', state.sq);
+        rect.setAttribute('opacity', '1');
+      }
+
+      function placeHover() {
+        const svg = $('boardSvg');
+        const rect = svg.querySelector('#hoverRect');
+        if (!rect) return;
+        if (!hovered) {
+          rect.setAttribute('opacity', '0');
+          return;
+        }
+        const geo = geometry('table');
+        const x = geo.sx(hovered.x);
+        const y = geo.sy(hovered.y + state.sq);
+        rect.setAttribute('x', x);
+        rect.setAttribute('y', y);
+        rect.setAttribute('width', state.sq);
+        rect.setAttribute('height', state.sq);
+        rect.setAttribute('opacity', '1');
+      }
+
+      function toSvgPoint(event) {
+        const svg = $('boardSvg');
+        const pt = svg.createSVGPoint();
+        pt.x = event.clientX;
+        pt.y = event.clientY;
+        const matrix = svg.getScreenCTM();
+        if (!matrix) return null;
+        return pt.matrixTransform(matrix.inverse());
+      }
+
+      function hideCursor() {
+        const group = $('boardSvg').querySelector('#cursorGroup');
+        if (group) group.setAttribute('opacity', '0');
+        $('readout').textContent = 'Mova o mouse sobre a mesa';
+        hovered = null;
+        placeHover();
+      }
+
+      function handlePointerMove(event) {
+        const svg = $('boardSvg');
+        if (!state.measure) {
+          hideCursor();
+          return;
+        }
+        const pt = toSvgPoint(event);
+        if (!pt) return;
+        const xMm = pt.x - PAD_TABLE;
+        const yMm = state.tableH - (pt.y - PAD_TABLE);
+
+        if (xMm < 0 || xMm > state.tableW || yMm < 0 || yMm > state.tableH) {
+          hideCursor();
+          return;
+        }
+
+        const group = svg.querySelector('#cursorGroup');
+        if (group) group.setAttribute('opacity', '1');
+        const v = svg.querySelector('#cursorV');
+        const h = svg.querySelector('#cursorH');
+        const dot = svg.querySelector('#cursorDot');
+        if (v) {
+          v.setAttribute('x1', pt.x);
+          v.setAttribute('y1', PAD_TABLE);
+          v.setAttribute('x2', pt.x);
+          v.setAttribute('y2', PAD_TABLE + state.tableH);
+        }
+        if (h) {
+          h.setAttribute('x1', PAD_TABLE);
+          h.setAttribute('y1', pt.y);
+          h.setAttribute('x2', PAD_TABLE + state.tableW);
+          h.setAttribute('y2', pt.y);
+        }
+        if (dot) {
+          dot.setAttribute('cx', pt.x);
+          dot.setAttribute('cy', pt.y);
+        }
+
+        const hit = squareAt(xMm, yMm);
+        hovered = hit;
+        placeHover();
+        $('readout').textContent = `X ${fmt1(xMm)} · Y ${fmt1(yMm)} mm${
+          hit ? ` · ${hit.name}` : ''
+        }`;
+      }
+
+      function handleClick(event) {
+        const pt = toSvgPoint(event);
+        if (!pt) return;
+        const xMm = pt.x - PAD_TABLE;
+        const yMm = state.tableH - (pt.y - PAD_TABLE);
+        const hit = squareAt(xMm, yMm);
+        selected = hit;
+        renderSelected();
+        placeSelection();
+        if (hit) {
+          renderSquaresTable();
+          toast(`Casa ${hit.name} · centro X ${fmt1(hit.cx)} / Y ${fmt1(hit.cy)} mm`);
+        }
+      }
+
+      /* ------------------------------------------------------------------ */
+      /* Resumo e painéis                                                   */
+      /* ------------------------------------------------------------------ */
+
+      function renderSummary() {
+        const b = boardBounds();
+        const a1 = cellRect(0, 0);
+        const h8 = cellRect(7, 7);
+        const marginLeft = b.xmin;
+        const marginBottom = b.ymin;
+        const marginRight = state.tableW - b.xmax;
+        const marginTop = state.tableH - b.ymax;
+
+        const items = [
+          ['Mesa', `${fmt1(state.tableW)} × ${fmt1(state.tableH)}`],
+          ['Tabuleiro', `${fmt1(b.xmin)}–${fmt1(b.xmax)} × ${fmt1(b.ymin)}–${fmt1(b.ymax)}`],
+          ['Lado / casa', `${fmt2(side())} / ${fmt2(state.sq)}`],
+          ['Centro', `${fmt1(b.xmin + side() / 2)} / ${fmt1(b.ymin + side() / 2)}`],
+          ['a1 (centro)', `${fmt1(a1.cx)} / ${fmt1(a1.cy)}`],
+          ['h8 (centro)', `${fmt1(h8.cx)} / ${fmt1(h8.cy)}`],
+          ['Margens E/D', `${fmt1(marginLeft)} / ${fmt1(marginRight)}`],
+          ['Margens B/T', `${fmt1(marginBottom)} / ${fmt1(marginTop)}`],
+        ];
+        $('summaryGrid').innerHTML = items
+          .map(
+            ([label, value]) =>
+              `<div class="summary-item"><small>${label}</small><b title="${value}">${value} mm</b></div>`
+          )
+          .join('');
+
+        const fits =
+          b.xmin >= 0 &&
+          b.ymin >= 0 &&
+          b.xmax <= state.tableW &&
+          b.ymax <= state.tableH;
+        $('fitNote').textContent = fits
+          ? 'O tabuleiro cabe na mesa. A borda externa está alinhada com X/Y iniciais.'
+          : 'Atenção: o tabuleiro ultrapassa a mesa. Reduza a casa ou mova o X/Y inicial.';
+        $('fitNote').style.color = fits ? '' : 'var(--danger)';
+      }
+
+      function renderSelected() {
+        const box = $('selectedBox');
+        if (!selected) {
+          box.innerHTML = '<div class="empty-selected">Clique em uma casa do desenho<br>ou em uma linha da tabela.</div>';
+          return;
+        }
+        const b = boardBounds();
+        box.innerHTML = `
+          <div class="name">${selected.name}</div>
+          <div class="sub">${FILES[selected.fileIdx]} fileira ${selected.rankIdx + 1} · ${
+            selected.dark ? 'casa escura' : 'casa clara'
+          }</div>
+          <div class="selected-grid">
+            <div><span>Centro X</span><br>${fmt2(selected.cx)} mm</div>
+            <div><span>Centro Y</span><br>${fmt2(selected.cy)} mm</div>
+            <div><span>X mín. / máx.</span><br>${fmt1(selected.x)} / ${fmt1(selected.x + state.sq)}</div>
+            <div><span>Y mín. / máx.</span><br>${fmt1(selected.y)} / ${fmt1(selected.y + state.sq)}</div>
+          </div>
+        `;
+      }
+
+      function lineData() {
+        const b = boardBounds();
+        const vertical = [];
+        const horizontal = [];
+        for (let i = 0; i <= 8; i += 1) {
+          vertical.push({
+            name: `v${i}`,
+            fixed: b.xmin + i * state.sq,
+            from: b.ymin,
+            to: b.ymax,
+          });
+          horizontal.push({
+            name: `h${i}`,
+            fixed: b.ymin + i * state.sq,
+            from: b.xmin,
+            to: b.xmax,
+          });
+        }
+        return { vertical, horizontal, b };
+      }
+
+      function renderLinesTable() {
+        const { vertical, horizontal, b } = lineData();
+        const rows = [];
+        for (const line of vertical) {
+          rows.push(
+            `<tr><td>${line.name}</td><td><b>X ${fmt2(line.fixed)}</b></td><td>Y ${fmt2(line.from)}</td><td>Y ${fmt2(line.to)}</td><td>${fmt2(b.ymax - b.ymin)}</td></tr>`
+          );
+        }
+        for (const line of horizontal) {
+          rows.push(
+            `<tr><td>${line.name}</td><td><b>Y ${fmt2(line.fixed)}</b></td><td>X ${fmt2(line.from)}</td><td>X ${fmt2(line.to)}</td><td>${fmt2(b.xmax - b.xmin)}</td></tr>`
+          );
+        }
+        $('linesBody').innerHTML = rows.join('');
+      }
+
+      function squares() {
+        const out = [];
+        for (let rank = 0; rank < 8; rank += 1) {
+          for (let file = 0; file < 8; file += 1) {
+            out.push(cellRect(file, rank));
+          }
+        }
+        return out;
+      }
+
+      function renderSquaresTable() {
+        const rows = squares().map((cell) => {
+          const cls = selected && selected.name === cell.name ? ' class="selected-row"' : '';
+          return `<tr data-square="${cell.name}"${cls}><td><b>${cell.name}</b></td><td>${fmt2(cell.cx)}</td><td>${fmt2(cell.cy)}</td><td>${fmt2(cell.x)}</td><td>${fmt2(cell.x + state.sq)}</td><td>${fmt2(cell.y)}</td><td>${fmt2(cell.y + state.sq)}</td><td>${fmt2(state.sq)}</td></tr>`;
+        });
+        $('squaresBody').innerHTML = rows.join('');
+      }
+
+      /* ------------------------------------------------------------------ */
+      /* Exportação                                                         */
+      /* ------------------------------------------------------------------ */
+
+      function exportSvg(area) {
+        const svg = document.createElementNS(SVG_NS, 'svg');
+        svg.setAttribute('xmlns', SVG_NS);
+        const { geo } = buildSvg(svg, area, { screen: false });
+        svg.setAttribute('width', `${geo.viewW}mm`);
+        svg.setAttribute('height', `${geo.viewH}mm`);
+        svg.setAttribute('viewBox', `0 0 ${geo.viewW} ${geo.viewH}`);
+        svg.setAttribute('version', '1.1');
+
+        const title = document.createElementNS(SVG_NS, 'title');
+        title.textContent = `Gabarito do tabuleiro — mesa ${fmt1(state.tableW)} × ${fmt1(
+          state.tableH
+        )} mm — casas ${fmt2(state.sq)} mm`;
+        const desc = document.createElementNS(SVG_NS, 'desc');
+        desc.textContent =
+          'Coordenadas em milímetros. Origem 0,0 no canto inferior esquerdo. ' +
+          `Tabuleiro: X ${fmt2(state.x0)} a ${fmt2(state.x0 + side())}, ` +
+          `Y ${fmt2(state.y0)} a ${fmt2(state.y0 + side())}.`;
+        svg.prepend(desc);
+        svg.prepend(title);
+
+        return svg;
+      }
+
+      function downloadBlob(filename, blob) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      function downloadSvg(area) {
+        const svg = exportSvg(area);
+        const xml = new XMLSerializer().serializeToString(svg);
+        const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+        const suffix = area === 'board' ? 'tabuleiro' : 'mesa';
+        downloadBlob(
+          `gabarito-${suffix}-${Math.round(state.tableW)}x${Math.round(
+            state.tableH
+          )}-casa-${String(state.sq).replace('.', ',')}mm.svg`,
+          blob
+        );
+        toast(
+          area === 'board'
+            ? 'SVG do tabuleiro baixado. Imprima em 100% (A3/plotter).'
+            : 'SVG da mesa baixado. Confira a régua de 100 mm na impressão.'
+        );
+      }
+
+      function csvText() {
+        const b = boardBounds();
+        const rows = [
+          `# Mesa XY - gabarito do tabuleiro`,
+          `# Mesa;${fmt2(state.tableW)};${fmt2(state.tableH)}`,
+          `# Tabuleiro X;${fmt2(b.xmin)};${fmt2(b.xmax)}`,
+          `# Tabuleiro Y;${fmt2(b.ymin)};${fmt2(b.ymax)}`,
+          `# Casa;${fmt2(state.sq)};lado;${fmt2(side())}`,
+          `# Origem;0,0;canto inferior esquerdo`,
+          '',
+          'casa;centro_x_mm;centro_y_mm;x_min_mm;x_max_mm;y_min_mm;y_max_mm;lado_mm',
+        ];
+        for (const cell of squares()) {
+          rows.push(
+            [
+              cell.name,
+              fmt2(cell.cx),
+              fmt2(cell.cy),
+              fmt2(cell.x),
+              fmt2(cell.x + state.sq),
+              fmt2(cell.y),
+              fmt2(cell.y + state.sq),
+              fmt2(state.sq),
+            ].join(';')
+          );
+        }
+        return rows.join('\r\n');
+      }
+
+      function downloadCsv() {
+        const blob = new Blob(['\ufeff' + csvText()], { type: 'text/csv;charset=utf-8' });
+        downloadBlob('coordenadas-tabuleiro.csv', blob);
+        toast('CSV das 64 casas baixado.');
+      }
+
+      function linesText() {
+        const { vertical, horizontal, b } = lineData();
+        const rows = [];
+        rows.push(`Tabuleiro: X ${fmt2(b.xmin)} a ${fmt2(b.xmax)} mm | Y ${fmt2(b.ymin)} a ${fmt2(b.ymax)} mm`);
+        rows.push(`Casa: ${fmt2(state.sq)} mm | Lado: ${fmt2(side())} mm`);
+        rows.push('');
+        rows.push('VERTICAIS (X fixo; Y de .. até ..)');
+        for (const line of vertical) {
+          rows.push(`${line.name}: X=${fmt2(line.fixed)}  Y=${fmt2(line.from)}..${fmt2(line.to)}`);
+        }
+        rows.push('');
+        rows.push('HORIZONTAIS (Y fixo; X de .. até ..)');
+        for (const line of horizontal) {
+          rows.push(`${line.name}: Y=${fmt2(line.fixed)}  X=${fmt2(line.from)}..${fmt2(line.to)}`);
+        }
+        return rows.join('\r\n');
+      }
+
+      async function copyText(text, message) {
+        try {
+          await navigator.clipboard.writeText(text);
+          toast(message);
+        } catch {
+          const area = document.createElement('textarea');
+          area.value = text;
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.appendChild(area);
+          area.select();
+          try {
+            document.execCommand('copy');
+            toast(message);
+          } catch {
+            toast('Não foi possível copiar; use o CSV.');
+          }
+          area.remove();
+        }
+      }
+
+      /* ------------------------------------------------------------------ */
+      /* Eventos                                                            */
+      /* ------------------------------------------------------------------ */
+
+      function applyPreset(name) {
+        if (name === 'default') {
+          Object.assign(state, {
+            tableW: 400,
+            tableH: 400,
+            x0: 50,
+            y0: 50,
+            sq: 31.25,
+          });
+        } else if (name === 'center') {
+          state.x0 = (state.tableW - side()) / 2;
+          state.y0 = (state.tableH - side()) / 2;
+        } else if (name === 'full') {
+          state.sq = Math.min(state.tableW, state.tableH) / 8;
+          state.x0 = 0;
+          state.y0 = 0;
+        }
+        render();
+        syncInputs();
+      }
+
+      function bind() {
+        const numbers = [
+          ['tableW', 'tableW'],
+          ['tableH', 'tableH'],
+          ['boardX', 'x0'],
+          ['boardY', 'y0'],
+          ['squareSize', 'sq'],
+        ];
+        for (const [id, key] of numbers) {
+          const input = $(id);
+          input.addEventListener('input', () => {
+            const value = Number(input.value);
+            if (!Number.isFinite(value)) return;
+            state[key] = value;
+            render();
+            $('sideValue').textContent = fmtMm(side());
+          });
+          input.addEventListener('change', () => {
+            render();
+            syncInputs();
+          });
+        }
+
+        $('squareRange').addEventListener('input', () => {
+          state.sq = Number($('squareRange').value);
+          render();
+          $('squareSize').value = String(Number(state.sq.toFixed(2)));
+          $('sideValue').textContent = fmtMm(side());
+        });
+        $('squareRange').addEventListener('change', syncInputs);
+
+        $('orientation').addEventListener('change', () => {
+          state.orientation = $('orientation').value;
+          selected = null;
+          render();
+        });
+        $('styleSelect').addEventListener('change', () => {
+          state.style = $('styleSelect').value;
+          render();
+        });
+
+        for (const [id, key] of [
+          ['showLabels', 'showLabels'],
+          ['showCenters', 'showCenters'],
+          ['showCoords', 'showCoords'],
+          ['showDims', 'showDims'],
+          ['showTicks', 'showTicks'],
+          ['measure', 'measure'],
+        ]) {
+          $(id).addEventListener('change', () => {
+            state[key] = $(id).checked;
+            if (key === 'measure' && !state.measure) hideCursor();
+            render();
+          });
+        }
+
+        document.querySelectorAll('[data-preset]').forEach((button) => {
+          button.addEventListener('click', () => applyPreset(button.dataset.preset));
+        });
+
+        document.querySelectorAll('[data-view]').forEach((button) => {
+          button.addEventListener('click', () => {
+            state.view = button.dataset.view;
+            syncInputs();
+            render();
+          });
+        });
+
+        document.querySelectorAll('.tab').forEach((tab) => {
+          tab.addEventListener('click', () => {
+            document.querySelectorAll('.tab').forEach((item) => {
+              item.classList.toggle('active', item === tab);
+            });
+            document.querySelectorAll('.tab-panel').forEach((panel) => {
+              panel.classList.toggle('active', panel.id === `tab-${tab.dataset.tab}`);
+            });
+          });
+        });
+
+        $('squaresBody').addEventListener('click', (event) => {
+          const row = event.target.closest('tr[data-square]');
+          if (!row) return;
+          const hit = squares().find((cell) => cell.name === row.dataset.square);
+          if (!hit) return;
+          selected = hit;
+          renderSelected();
+          placeSelection();
+          renderSquaresTable();
+        });
+
+        $('svgBoardBtn').addEventListener('click', () => downloadSvg('board'));
+        $('svgTableBtn').addEventListener('click', () => downloadSvg('table'));
+        $('csvBtn').addEventListener('click', downloadCsv);
+        $('copyLinesBtn').addEventListener('click', () => copyText(linesText(), 'Linhas copiadas.'));
+        $('copySquaresBtn').addEventListener('click', () => copyText(csvText(), 'CSV copiado.'));
+        $('printBtn').addEventListener('click', () => window.print());
+
+        const svg = $('boardSvg');
+        svg.addEventListener('pointermove', handlePointerMove);
+        svg.addEventListener('pointerleave', hideCursor);
+        svg.addEventListener('click', handleClick);
+      }
+
+      bind();
+      render();
+      syncInputs();
+    })();
+  </script>
+</body>
+</html>
