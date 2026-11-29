@@ -309,8 +309,10 @@
   // CONFIGURACAO
   // ==========================================================
 
-  const STEPS_PER_MM_X = 80;
-  const STEPS_PER_MM_Y = 80;
+  // Calibração: 80 * (40/30) = 106,6667 passos/mm.
+  // O firmware usa a mesma constante; mantenha os dois iguais.
+  const STEPS_PER_MM_X = 80 * (40 / 30);
+  const STEPS_PER_MM_Y = 80 * (40 / 30);
 
   const MAX_X_MM = 400;
   const MAX_Y_MM = 400;

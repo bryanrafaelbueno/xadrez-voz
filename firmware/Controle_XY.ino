@@ -50,10 +50,12 @@ const int PINO_IMA = 10;
 // ------------------------------------------------------------
 
 // Quantidade de passos por milimetro.
-// Mantenha os valores usados na sua mecanica.
+// Calibracao medida nesta mesa: com 80 passos/mm, um GOTO de 40 mm
+// andava cerca de 30 mm. Correcao: 80 * (40/30) = 106,6667 passos/mm.
+// Se a medida real for outra, troque 30.0 pela media medida em X/Y.
 
-const float STEPS_PER_MM_X = 80.0;
-const float STEPS_PER_MM_Y = 80.0;
+const float STEPS_PER_MM_X = 80.0 * (40.0 / 30.0);
+const float STEPS_PER_MM_Y = 80.0 * (40.0 / 30.0);
 
 // Limites fisicos dos eixos, em milimetros.
 // AJUSTE para o tamanho real do seu tabuleiro.

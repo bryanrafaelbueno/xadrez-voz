@@ -1064,7 +1064,9 @@
       let hovered = null;
       let toastTimer = null;
       const SERIAL_BAUD = 115200;
-      const STEPS_PER_MM = 80;
+      // Calibração: 80 * (40/30) = 106,6667 passos/mm.
+      // Tem que ser igual ao STEPS_PER_MM_X/Y do Controle_XY.ino.
+      const STEPS_PER_MM = 80 * (40 / 30);
       const serial = {
         link: null,
         connected: false,

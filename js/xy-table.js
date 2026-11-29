@@ -25,7 +25,9 @@ const CFG = {
     gap: 40,
     slots: 10,
   },
-  stepsPerMm: 80,
+  // Calibração da mesa: 80 * (40/30) = 106,6667 passos/mm.
+  // Tem que ser igual ao STEPS_PER_MM_X/Y do Controle_XY.ino.
+  stepsPerMm: 80 * (40 / 30),
   baudRate: 115200,
   stepIntervalMs: 0.1,
   gotoTimeoutMs: 45000,
@@ -1944,7 +1946,7 @@ const PANEL_TEMPLATE = `
 
     <p class="hint">
       A mesa física é a mesma do Controle_XY: área de trabalho de 0 a 400 mm,
-      tabuleiro centralizado de 40 a 360 mm, origem 0,0 e 80 passos/mm. O descarte usa a faixa
+      tabuleiro centralizado de 40 a 360 mm, origem 0,0 e 106,67 passos/mm. O descarte usa a faixa
       externa ao tabuleiro no lado escolhido e assume que a peça foi retirada.
       Ajuste a folga ao diâmetro real das peças.
       <br>

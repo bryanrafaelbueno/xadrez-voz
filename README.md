@@ -80,8 +80,10 @@ Serial deve ser usado pelo localhost.
 
 Coordenadas físicas: área de trabalho de **0 a 400 mm**, tabuleiro centralizado
 de **40 a 360 mm**, casas de **40 mm**, origem da máquina em **0,0**, firmware
-do `Controle_XY.ino` a **80 passos/mm**. A configuração do canto físico do a1
-fica em **Ajustes da mesa**.
+do `Controle_XY.ino` a **106,67 passos/mm** (80 × 40/30). A calibração atual
+corrige a medição em que um comando de **40 mm** andava cerca de **30 mm**.
+Reflash o `.ino` e mantenha o `stepsPerMm` do app igual ao firmware. A
+configuração do canto físico do a1 fica em **Ajustes da mesa**.
 
 Se o ímã parar na casa errada, quase sempre é a marcação física que não bate
 com **40–360 mm** ou o canto do a1 invertido. O app não tem sensor de peças:
