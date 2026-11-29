@@ -37,8 +37,10 @@
 ### Gabarito para desenhar o tabuleiro
 
 Abra **`ferramentas/demarcar_tabuleiro.html`** (ou o link “Abrir gabarito de
-marcação” em Ajustes da mesa). A ferramenta mostra a mesa em escala, as cotas,
-as coordenadas de cada linha e de cada casa, e permite baixar:
+marcação” em Ajustes da mesa). No Windows, **`ABRIR_GABARITO_TABULEIRO.bat`**
+inicia o servidor local, se necessário, e abre o gabarito no Chrome/Edge; no
+portátil, use **`ABRIR_GABARITO.bat`**. A ferramenta mostra a mesa em escala, as
+cotas, as coordenadas de cada linha e de cada casa, e permite baixar:
 
 - **SVG 1:1 do tabuleiro** (A3/plotter) para imprimir em 100% e usar como molde;
 - **SVG da mesa inteira**;
