@@ -1990,6 +1990,9 @@ const PANEL_TEMPLATE = `
     <a class="btn compact" href="ferramentas/demarcar_tabuleiro.html" target="_blank" rel="noopener">
       Abrir gabarito de marcação
     </a>
+    <a class="btn compact" href="ferramentas/calibrar_pecas.html" target="_blank" rel="noopener">
+      Calibrar posições das peças
+    </a>
   </details>
 </div>`;
 

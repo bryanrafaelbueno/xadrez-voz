@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calibrar peças — Mesa XY</title>
+  <style>
+    :root {
+      --bg: #071016;
+      --panel: #0d1a22;
+      --panel-2: #101f28;
+      --line: rgba(151, 184, 204, 0.18);
+      --line-strong: rgba(151, 184, 204, 0.34);
+      --text: #e8f1f7;
+      --muted: #91a6b5;
+      --muted-2: #b7c9d5;
+      --accent: #4ce3aa;
+      --accent-deep: #16b780;
+      --amber: #f2bb61;
+      --danger: #ff8585;
+      --radius: 16px;
+      --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(1000px 600px at 8% -8%, rgba(35, 93, 73, 0.3), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+    }
+
+    button, input, select { font: inherit; }
+
+    [hidden] { display: none !important; }
+
+    .app {
+      width: min(1320px, 100%);
+      margin: 0 auto;
+      padding: 22px 24px 40px;
+    }
+
+    .top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 18px;
+    }
+
+    .kicker {
+      color: #7fe7bf;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+    }
+
+    h1 {
+      margin: 8px 0 7px;
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 300;
+      letter-spacing: -0.035em;
+      line-height: 1.02;
+    }
+
+    h1 b { font-weight: 750; color: var(--accent); }
+
+    .top p {
+      max-width: 760px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 7px;
+      flex: 0 0 auto;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.035);
+      color: #dce8f1;
+      font-size: 11px;
+      font-weight: 650;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.15s;
+    }
+
+    .btn:hover {
+      border-color: var(--line-strong);
+      background: rgba(255, 255, 255, 0.07);
+      transform: translateY(-1px);
+    }
+
+    .btn:active { transform: translateY(0); }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn.primary {
+      border-color: rgba(76, 227, 170, 0.34);
+      background: linear-gradient(180deg, rgba(76, 227, 170, 0.22), rgba(23, 157, 112, 0.16));
+      color: #eafff7;
+    }
+
+    .btn.primary:hover {
+      border-color: rgba(76, 227, 170, 0.55);
+      background: linear-gradient(180deg, rgba(76, 227, 170, 0.3), rgba(23, 157, 112, 0.22));
+    }
+
+    .btn.danger {
+      border-color: rgba(255, 133, 133, 0.38);
+      background: rgba(255, 133, 133, 0.08);
+      color: #ffd1d1;
+    }
+
+    .btn.danger:hover {
+      border-color: rgba(255, 133, 133, 0.6);
+      background: rgba(255, 133, 133, 0.14);
+    }
+
+    .btn.big {
+      width: 100%;
+      min-height: 44px;
+      font-size: 12px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 390px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.038), rgba(255, 255, 255, 0.008) 55%),
+        var(--panel);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.28);
+      padding: 16px;
+    }
+
+    .panel h2 {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted-2);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .panel-head small {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .badge {
+      padding: 4px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted-2);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .board-panel { padding: 18px; }
+
+    .board-preview {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.35);
+    }
+
+    .cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: 1;
+      border: 0;
+      margin: 0;
+      padding: 0;
+      font-size: clamp(20px, 4.4vw, 42px);
+      line-height: 1;
+      cursor: default;
+      user-select: none;
+    }
+
+    .cell.light { background: #d9c7a7; color: #20160e; }
+    .cell.dark { background: #6b4e39; color: #fff5e8; }
+
+    .cell.occupied { cursor: pointer; }
+
+    .cell.occupied:hover {
+      box-shadow: inset 0 0 0 3px rgba(76, 227, 170, 0.65);
+    }
+
+    .cell .coord {
+      position: absolute;
+      left: 4px;
+      bottom: 2px;
+      font-size: 8px;
+      font-weight: 700;
+      opacity: 0.48;
+      pointer-events: none;
+    }
+
+    .cell .piece {
+      position: relative;
+      z-index: 1;
+      filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.2));
+      pointer-events: none;
+    }
+
+    .cell.current {
+      box-shadow: inset 0 0 0 4px var(--amber);
+    }
+
+    .cell.visited::after {
+      content: '✓';
+      position: absolute;
+      top: 2px;
+      right: 3px;
+      z-index: 2;
+      font-size: 10px;
+      font-weight: 800;
+      color: #0b241a;
+      background: var(--accent);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+
+    .board-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .board-legend b { color: var(--muted-2); }
+
+    .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 5px;
+      border-radius: 50%;
+      background: var(--muted);
+      vertical-align: 1px;
+    }
+
+    .dot.on { background: var(--accent); box-shadow: 0 0 8px rgba(76, 227, 170, 0.7); }
+    .dot.busy { background: var(--amber); box-shadow: 0 0 8px rgba(242, 187, 97, 0.6); }
+
+    .progress-track {
+      height: 5px;
+      margin-top: 12px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), rgba(76, 227, 170, 0.3));
+      transition: width 0.25s;
+    }
+
+    .side { display: grid; gap: 14px; }
+
+    .serial-actions, .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .serial-actions .btn, .row .btn { flex: 1 1 auto; }
+
+    .readout {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 7px 9px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: rgba(0, 0, 0, 0.13);
+      color: var(--muted);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .readout b { color: #dce8f1; font-weight: 650; }
+    .readout b.on { color: var(--amber); }
+
+    .note, .hint {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.55;
+    }
+
+    .note.warn { color: var(--amber); }
+
+    .current-box {
+      margin-top: 10px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.14);
+      min-height: 78px;
+    }
+
+    .current-empty {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .current-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .current-symbol {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 28px;
+      line-height: 1;
+      flex: 0 0 auto;
+    }
+
+    .current-copy { min-width: 0; }
+    .current-copy b { display: block; font-size: 13px; }
+    .current-copy small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+
+    .coords {
+      margin-top: 9px;
+      color: var(--muted-2);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .phase {
+      margin: 9px 0 0;
+      color: var(--muted-2);
+      font-size: 10px;
+      line-height: 1.5;
+      min-height: 30px;
+    }
+
+    .setup label {
+      display: block;
+      margin-top: 9px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 650;
+    }
+
+    .setup input, .setup select {
+      width: 100%;
+      margin-top: 5px;
+      padding: 8px 9px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      outline: none;
+      background: rgba(0, 0, 0, 0.18);
+      color: var(--text);
+      font-size: 11px;
+    }
+
+    .setup input:focus, .setup select:focus { border-color: rgba(76, 227, 170, 0.55); }
+
+    .help ol {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.65;
+    }
+
+    .help li { margin-bottom: 4px; }
+    .help b { color: var(--muted-2); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      z-index: 20;
+      max-width: min(560px, calc(100vw - 32px));
+      padding: 10px 14px;
+      border: 1px solid rgba(76, 227, 170, 0.38);
+      border-radius: 11px;
+      background: #0c2019;
+      color: #eafff7;
+      font-size: 11px;
+      line-height: 1.45;
+      opacity: 0;
+      transform: translate(-50%, 12px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast.error { border-color: rgba(255, 133, 133, 0.5); background: #2a1113; color: #ffe6e6; }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 680px) {
+      .app { padding: 16px 12px 30px; }
+      .top { flex-direction: column; }
+      .top-actions { justify-content: flex-start; }
+      .side { grid-template-columns: 1fr; }
+      .panel { padding: 13px; }
+      .cell { font-size: clamp(18px, 7vw, 34px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div>
+        <div class="kicker">MESA XY · CALIBRAÇÃO</div>
+        <h1>Calibrar <b>peças</b></h1>
+        <p>
+          Percorre todas as casas ocupadas, posiciona o eletroímã no centro e liga o ímã.
+          Coloque ou confira a peça e clique em <b>Soltar e próxima</b> para liberar a peça
+          na casa e avançar. No fim, todas as peças ficam no tabuleiro.
+        </p>
+      </div>
+      <div class="top-actions">
+        <a class="btn" href="../index.html">Voltar ao app</a>
+        <a class="btn" href="demarcar_tabuleiro.html">Abrir gabarito</a>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel board-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Tabuleiro</h2>
+            <small>Prévia lógica com a1 embaixo à esquerda; o canto físico é aplicado no movimento.</small>
+          </div>
+          <span class="badge" id="progressBadge">0/32</span>
+        </div>
+
+        <div class="board-preview" id="boardPreview" aria-label="Prévia do tabuleiro com as peças"></div>
+
+        <div class="board-legend">
+          <span><i class="dot on"></i><b>Atual</b></span>
+          <span><b>✓</b> peça já liberada</span>
+          <span><b>Mesa 300 × 300 mm</b> · tabuleiro 30–270 · casas 30 mm</span>
+          <span>Peças <b>Ø 24 mm</b></span>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="panel serial-panel">
+          <div class="panel-head">
+            <h2><span class="dot" id="serialDot"></span> Mesa física</h2>
+            <button class="btn" type="button" id="disconnectBtn" hidden>Desconectar</button>
+          </div>
+
+          <button class="btn primary big" type="button" id="connectBtn">Conectar Arduino</button>
+
+          <div class="readout">
+            <span>Posição <b id="serialPos">0,00 / 0,00 mm</b></span>
+            <span>Ímã <b id="serialMagnet">OFF</b></span>
+          </div>
+
+          <div class="serial-actions">
+            <button class="btn" type="button" id="zeroBtn">ZERAR</button>
+            <button class="btn" type="button" id="homeBtn">Ir a 0,0</button>
+            <button class="btn" type="button" id="magnetOffBtn">Ímã OFF</button>
+            <button class="btn danger" type="button" id="stopBtn">PARAR</button>
+          </div>
+
+          <p class="note" id="serialNote"></p>
+          <p class="note warn">
+            A porta serial é exclusiva: desconecte a Mesa XY do app ou feche o Monitor Serial
+            do Arduino antes de conectar aqui.
+          </p>
+        </section>
+
+        <section class="panel current-panel">
+          <h2>Peça atual</h2>
+          <div class="current-box" id="currentBox">
+            <div class="current-empty">Conecte o Arduino e clique em <b>Iniciar calibração</b>.</div>
+          </div>
+
+          <button class="btn primary big" type="button" id="startBtn" disabled>Iniciar calibração</button>
+
+          <div class="row">
+            <button class="btn" type="button" id="prevBtn" disabled>Anterior</button>
+            <button class="btn" type="button" id="repeatBtn" disabled>Repetir peça</button>
+            <button class="btn" type="button" id="magnetOnBtn" disabled>Ligar ímã</button>
+          </div>
+
+          <button class="btn primary big" type="button" id="nextBtn" disabled>Soltar e próxima</button>
+          <p class="phase" id="phase">Aguardando conexão.</p>
+        </section>
+
+        <section class="panel setup">
+          <h2>Posição inicial</h2>
+
+          <label for="fenInput">FEN da posição</label>
+          <input id="fenInput" type="text" spellcheck="false" autocomplete="off"
+            value="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1">
+
+          <div class="row">
+            <button class="btn" type="button" id="loadFenBtn">Carregar posição</button>
+            <button class="btn" type="button" id="resetBtn" disabled>Reiniciar progresso</button>
+          </div>
+
+          <label for="orientationSelect">Canto físico do a1</label>
+          <select id="orientationSelect">
+            <option value="bl">Inferior esquerdo (padrão)</option>
+            <option value="br">Inferior direito</option>
+            <option value="tl">Superior esquerdo</option>
+            <option value="tr">Superior direito</option>
+          </select>
+
+          <p class="note">
+            Use o mesmo canto configurado no app. A prévia acima é sempre lógica; as
+            coordenadas da peça atual mostram para onde a máquina vai.
+          </p>
+        </section>
+
+        <section class="panel help">
+          <h2>Como usar</h2>
+          <ol>
+            <li>Posicione a mesa em <b>0,0</b> e conecte o Arduino.</li>
+            <li>Clique em <b>ZERAR</b> para definir a origem.</li>
+            <li>Escolha o canto do a1 e clique em <b>Iniciar calibração</b>.</li>
+            <li>O ímã vai até a primeira peça e liga. Coloque/confira a peça.</li>
+            <li>Clique em <b>Soltar e próxima</b>: a peça fica na casa e o ímã avança.</li>
+            <li>No fim, o ímã desliga e a máquina volta a 0,0.</li>
+          </ol>
+          <p class="note">
+            O ímã desliga automaticamente após 60 s ligado. Use <b>PARAR</b> ou
+            <b>Ímã OFF</b> a qualquer momento. Se a peça não estiver centralizada,
+            ajuste a marcação do tabuleiro e recomece.
+          </p>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    'use strict';
+
+    /* ------------------------------------------------------------------ */
+    /* Configuração da mesa                                               */
+    /* ------------------------------------------------------------------ */
+
+    const TABLE = 300;
+    const BOARD = { x0: 30, y0: 30, x1: 270, y1: 270 };
+    const SQ = 30;
+    const SERIAL_BAUD = 115200;
+    const STEPS_PER_MM = 80 * (40 / 30);
+    const FILES = 'abcdefgh';
+    const DEFAULT_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+    const PIECE_NAMES = { p: 'Peão', n: 'Cavalo', b: 'Bispo', r: 'Torre', q: 'Dama', k: 'Rei' };
+    const PIECE_SYMBOLS = {
+      w: { k: '♔', q: '♕', r: '♖', b: '♗', n: '♘', p: '♙' },
+      b: { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' },
+    };
+    const MAGNET_MAX_MS = 60000;
+
+    const $ = (id) => document.getElementById(id);
+    const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+    const fmt1 = (value) => Number(value).toLocaleString('pt-BR', {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    });
+    const fmt2 = (value) => Number(value).toLocaleString('pt-BR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+    const fmtCoord = (value) => Number(value).toFixed(3).replace(/\.?0+$/, '');
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    /* ------------------------------------------------------------------ */
+    /* Estado                                                             */
+    /* ------------------------------------------------------------------ */
+
+    let pieces = [];
+    let pieceBySquare = new Map();
+    let current = -1;
+    let visited = new Set();
+    let finished = false;
+    let busy = false;
+    let orientation = 'bl';
+    let toastTimer = null;
+    let magnetTimer = null;
+
+    const serial = {
+      link: null,
+      connected: false,
+      connecting: false,
+      magnet: false,
+      pos: { x: 0, y: 0 },
+    };
+
+    /* ------------------------------------------------------------------ */
+    /* FEN, peças e coordenadas                                           */
+    /* ------------------------------------------------------------------ */
+
+    function parseFen(text) {
+      const field = String(text || '').trim().split(/\s+/)[0];
+      const rows = field.split('/');
+      if (rows.length !== 8) {
+        throw new Error('FEN inválido: são necessárias 8 fileiras.');
+      }
+
+      const result = [];
+      rows.forEach((row, rowIndex) => {
+        let file = 0;
+        for (const char of row) {
+          if (/\d/.test(char)) {
+            file += Number(char);
+            if (file > 8) throw new Error('FEN inválido: fileira com mais de 8 casas.');
+            continue;
+          }
+          const type = char.toLowerCase();
+          if (!'pnbrqk'.includes(type)) {
+            throw new Error(`Peça desconhecida no FEN: ${char}`);
+          }
+          if (file > 7) throw new Error('FEN inválido: casa fora do tabuleiro.');
+          const color = char === char.toUpperCase() ? 'w' : 'b';
+          const square = FILES[file] + String(8 - rowIndex);
+          result.push({ square, type, color });
+          file += 1;
+        }
+        if (file !== 8) throw new Error('FEN inválido: fileira incompleta.');
+      });
+
+      if (!result.length) throw new Error('A posição não tem nenhuma peça.');
+
+      result.sort((a, b) => {
+        const rankDiff = Number(a.square[1]) - Number(b.square[1]);
+        if (rankDiff) return rankDiff;
+        return FILES.indexOf(a.square[0]) - FILES.indexOf(b.square[0]);
+      });
+      result.forEach((piece, index) => { piece.index = index; });
+      return result;
+    }
+
+    function squareToCell(square) {
+      const file = FILES.indexOf(square[0]);
+      const rank = Number(square[1]) - 1;
+      return {
+        col: orientation === 'br' || orientation === 'tr' ? 7 - file : file,
+        row: orientation === 'tl' || orientation === 'tr' ? 7 - rank : rank,
+      };
+    }
+
+    function squareToXY(square) {
+      const { col, row } = squareToCell(square);
+      return {
+        x: BOARD.x0 + (col + 0.5) * SQ,
+        y: BOARD.y0 + (row + 0.5) * SQ,
+      };
+    }
+
+    function pieceLabel(piece) {
+      return `${PIECE_NAMES[piece.type] || piece.type} · ${piece.color === 'w' ? 'brancas' : 'pretas'}`;
+    }
+
+    function pieceSymbol(piece) {
+      return PIECE_SYMBOLS[piece.color]?.[piece.type] || '?';
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Interface                                                          */
+    /* ------------------------------------------------------------------ */
+
+    function toast(message, isError = false) {
+      const box = $('toast');
+      box.textContent = message;
+      box.classList.toggle('error', isError);
+      box.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.remove('show'), 2600);
+    }
+
+    function setPhase(message) {
+      $('phase').textContent = message;
+    }
+
+    function startMagnetWatchdog() {
+      clearTimeout(magnetTimer);
+      magnetTimer = setTimeout(async () => {
+        if (!serial.magnet || !serial.connected || !serial.link || busy) return;
+        try {
+          await serial.link.ima(false, 4000);
+          toast('Ímã desligado automaticamente após 60 s. Ligue novamente se precisar.');
+        } catch (error) {
+          toast(`Falha ao desligar o ímã: ${error.message}`, true);
+        }
+      }, MAGNET_MAX_MS);
+    }
+
+    function stopMagnetWatchdog() {
+      clearTimeout(magnetTimer);
+      magnetTimer = null;
+    }
+
+    function serialOnPos(x, y) {
+      serial.pos = { x, y };
+      setUI();
+    }
+
+    function serialOnMagnet(on) {
+      serial.magnet = Boolean(on);
+      if (serial.magnet) startMagnetWatchdog();
+      else stopMagnetWatchdog();
+      setUI();
+    }
+
+    function renderBoard() {
+      const board = $('boardPreview');
+      board.replaceChildren();
+
+      pieceBySquare = new Map(pieces.map((piece) => [piece.square, piece]));
+
+      for (let rank = 8; rank >= 1; rank -= 1) {
+        for (let file = 0; file < 8; file += 1) {
+          const square = FILES[file] + String(rank);
+          const piece = pieceBySquare.get(square);
+          const dark = (file + rank) % 2 === 1;
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = `cell ${dark ? 'dark' : 'light'} ${piece ? 'occupied' : 'empty'}`;
+          cell.dataset.square = square;
+          cell.setAttribute('aria-label', piece ? `${square}, ${pieceLabel(piece)}` : `${square}, vazia`);
+
+          const coord = document.createElement('span');
+          coord.className = 'coord';
+          coord.textContent = square;
+          cell.appendChild(coord);
+
+          if (piece) {
+            const symbol = document.createElement('span');
+            symbol.className = 'piece';
+            symbol.textContent = pieceSymbol(piece);
+            cell.appendChild(symbol);
+
+            if (piece.index === current) cell.classList.add('current');
+            if (visited.has(square)) cell.classList.add('visited');
+
+            cell.addEventListener('click', () => {
+              if (!serial.connected || busy) {
+                if (!serial.connected) toast('Conecte o Arduino primeiro.');
+                return;
+              }
+              const index = pieces.findIndex((item) => item.square === square);
+              if (index >= 0) jumpTo(index);
+            });
+          } else {
+            cell.disabled = true;
+          }
+
+          board.appendChild(cell);
+        }
+      }
+    }
+
+    function renderCurrent() {
+      const box = $('currentBox');
+
+      if (finished) {
+        box.innerHTML = `
+          <div class="current-line">
+            <div class="current-symbol">✓</div>
+            <div class="current-copy">
+              <b>Calibração concluída</b>
+              <small>${visited.size} de ${pieces.length} peças liberadas · ímã em 0,0</small>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (current < 0 || !pieces[current]) {
+        box.innerHTML =
+          '<div class="current-empty">Conecte o Arduino e clique em <b>Iniciar calibração</b>.</div>';
+        return;
+      }
+
+      const piece = pieces[current];
+      const xy = squareToXY(piece.square);
+      box.innerHTML = `
+        <div class="current-line">
+          <div class="current-symbol">${pieceSymbol(piece)}</div>
+          <div class="current-copy">
+            <b>${PIECE_NAMES[piece.type] || piece.type} · ${piece.color === 'w' ? 'brancas' : 'pretas'}</b>
+            <small>Peça ${current + 1} de ${pieces.length} · casa ${piece.square}</small>
+          </div>
+        </div>
+        <div class="coords">X ${fmt1(xy.x)} / Y ${fmt1(xy.y)} mm</div>`;
+    }
+
+    function renderProgress() {
+      const count = finished
+        ? visited.size
+        : current >= 0
+          ? current + 1
+          : visited.size;
+      $('progressBadge').textContent = `${count}/${pieces.length}`;
+      $('progressFill').style.width = `${pieces.length ? (count / pieces.length) * 100 : 0}%`;
+    }
+
+    function setUI() {
+      const connected = serial.connected && serial.link?.active;
+      const dot = $('serialDot');
+      dot.className = 'dot';
+      if (serial.connecting) dot.classList.add('busy');
+      else if (connected) dot.classList.add('on');
+
+      $('connectBtn').hidden = connected;
+      $('connectBtn').disabled = serial.connecting || busy;
+      $('connectBtn').textContent = serial.connecting ? 'Conectando...' : 'Conectar Arduino';
+      $('disconnectBtn').hidden = !connected;
+      $('disconnectBtn').disabled = busy || serial.connecting;
+
+      for (const id of ['zeroBtn', 'homeBtn', 'magnetOffBtn']) {
+        $(id).disabled = !connected || busy || serial.connecting;
+      }
+      $('stopBtn').disabled = !connected || serial.connecting;
+
+      $('startBtn').disabled = !connected || busy || !pieces.length;
+      $('nextBtn').disabled = !connected || busy || current < 0 || finished;
+      $('prevBtn').disabled = !connected || busy || current <= 0;
+      $('repeatBtn').disabled = !connected || busy || current < 0 || finished;
+      $('magnetOnBtn').disabled = !connected || busy || serial.magnet || current < 0 || finished;
+      $('resetBtn').disabled = !connected || busy;
+      $('loadFenBtn').disabled = busy || serial.connecting;
+      $('orientationSelect').disabled = busy || serial.connecting;
+
+      if (finished) {
+        $('startBtn').textContent = 'Recomeçar';
+        $('nextBtn').textContent = 'Concluído';
+      } else if (current >= 0) {
+        $('startBtn').textContent = 'Voltar ao início';
+        $('nextBtn').textContent =
+          current >= pieces.length - 1 ? 'Soltar e concluir' : 'Soltar e próxima';
+      } else {
+        $('startBtn').textContent = 'Iniciar calibração';
+        $('nextBtn').textContent = 'Soltar e próxima';
+      }
+
+      $('serialPos').textContent = `${fmt2(serial.pos.x)} / ${fmt2(serial.pos.y)} mm`;
+      const magnet = $('serialMagnet');
+      magnet.textContent = serial.magnet ? 'ON' : 'OFF';
+      magnet.classList.toggle('on', serial.magnet);
+
+      const note = $('serialNote');
+      if (!('serial' in navigator)) {
+        note.textContent =
+          'Web Serial exige Chrome/Edge. Abra esta ferramenta pelo link no app em localhost.';
+        note.classList.add('warn');
+      } else if (location.protocol === 'file:') {
+        note.textContent =
+          'Para mover o ímã, abra esta ferramenta pelo link no app (localhost). A prévia funciona aqui.';
+        note.classList.add('warn');
+      } else {
+        note.textContent = connected
+          ? 'Conectado. Confira a origem e clique em Iniciar calibração.'
+          : 'Conecte o Arduino para liberar os movimentos.';
+        note.classList.remove('warn');
+      }
+
+      renderCurrent();
+      renderProgress();
+    }
+
+    function renderAll() {
+      renderBoard();
+      setUI();
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Web Serial                                                         */
+    /* ------------------------------------------------------------------ */
+
+    class SerialLink {
+      constructor() {
+        this.port = null;
+        this.reader = null;
+        this.writer = null;
+        this.active = false;
+        this.closing = false;
+        this.magnet = false;
+        this.pendingGoto = null;
+        this.pendingIma = null;
+        this.pendingZero = null;
+        this.chain = Promise.resolve();
+      }
+
+      async connect() {
+        if (!('serial' in navigator)) {
+          throw new Error('Web Serial indisponível. Use Chrome/Edge em localhost.');
+        }
+
+        this.port = await navigator.serial.requestPort();
+        await this.port.open({ baudRate: SERIAL_BAUD });
+        this.writer = this.port.writable.getWriter();
+        this.reader = this.port.readable.getReader();
+        this.active = true;
+
+        this.readLoop().catch((error) => {
+          if (!this.closing) serialOnDisconnect(error);
+        });
+
+        // O Arduino reinicia quando a porta abre.
+        await sleep(2200);
+        try { await this.send('STOP'); } catch { /* ignore */ }
+        try { await sleep(80); await this.ima(false, 4000); } catch { /* ignore */ }
+        try { await this.send('POS'); } catch { /* ignore */ }
+      }
+
+      async readLoop() {
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        try {
+          while (this.active) {
+            const { value, done } = await this.reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            let index;
+            while ((index = buffer.indexOf('\n')) >= 0) {
+              const raw = buffer.slice(0, index);
+              buffer = buffer.slice(index + 1);
+              const line = raw.replace(/\r/g, '').trim();
+              if (line) this.handleLine(line);
+            }
+          }
+          if (!this.closing && this.active) {
+            throw new Error('Conexão serial encerrada.');
+          }
+        } catch (error) {
+          if (!this.closing) serialOnDisconnect(error);
+        } finally {
+          if (!this.closing) this.active = false;
+        }
+      }
+
+      handleLine(line) {
+        if (line.startsWith('POS,')) {
+          const [, rawX, rawY] = line.split(',');
+          const x = Number(rawX) / STEPS_PER_MM;
+          const y = Number(rawY) / STEPS_PER_MM;
+          if (Number.isFinite(x) && Number.isFinite(y)) serialOnPos(x, y);
+          return;
+        }
+        if (line === 'DONE') {
+          this.resolveGoto();
+          return;
+        }
+        if (line === 'STOPPED') {
+          this.rejectGoto(new Error('Movimento interrompido.'));
+          return;
+        }
+        if (line.startsWith('IMA,')) {
+          const on = line.slice(4).trim() === '1';
+          this.magnet = on;
+          serialOnMagnet(on);
+          this.resolveIma(on);
+          return;
+        }
+        if (line === 'ZERO_OK') {
+          serialOnPos(0, 0);
+          this.resolveZero();
+          return;
+        }
+        if (line.startsWith('ERRO')) {
+          const message = line.replace(/^ERRO,?/, '').trim() || line;
+          const error = new Error(`Arduino: ${message}`);
+          this.rejectGoto(error);
+          this.rejectIma(error);
+          this.rejectZero(error);
+          toast(error.message, true);
+        }
+      }
+
+      async send(command) {
+        if (!this.active || !this.writer) throw new Error('Porta serial fechada.');
+        this.chain = this.chain.catch(() => {}).then(async () => {
+          await this.writer.write(new TextEncoder().encode(`${command}\n`));
+        });
+        return this.chain;
+      }
+
+      goto(x, y, timeout = 45000) {
+        if (this.pendingGoto) return Promise.reject(new Error('GOTO já em execução.'));
+        return new Promise((resolve, reject) => {
+          const timer = setTimeout(() => {
+            if (!this.pendingGoto) return;
+            this.pendingGoto = null;
+            this.send('STOP').catch(() => {});
+            reject(new Error('Tempo esgotado aguardando DONE.'));
+          }, timeout);
+
+          this.pendingGoto = {
+            resolve: () => { clearTimeout(timer); this.pendingGoto = null; resolve(); },
+            reject: (error) => { clearTimeout(timer); this.pendingGoto = null; reject(error); },
+          };
+
+          this.send(`GOTO,${fmtCoord(x)},${fmtCoord(y)}`)
+            .catch((error) => this.rejectGoto(error));
+        });
+      }
+
+      ima(on, timeout = 6000) {
+        if (this.pendingIma) return Promise.reject(new Error('IMA já em execução.'));
+        return new Promise((resolve, reject) => {
+          const timer = setTimeout(() => {
+            if (!this.pendingIma) return;
+            this.pendingIma = null;
+            reject(new Error('Tempo esgotado aguardando IMA.'));
+          }, timeout);
+
+          this.pendingIma = {
+            requested: on,
+            resolve: () => { clearTimeout(timer); this.pendingIma = null; resolve(); },
+            reject: (error) => { clearTimeout(timer); this.pendingIma = null; reject(error); },
+          };
+
+          this.send(`IMA,${on ? 1 : 0}`).catch((error) => this.rejectIma(error));
+        });
+      }
+
+      zero(timeout = 10000) {
+        if (this.pendingZero) return Promise.reject(new Error('ZERO já em execução.'));
+        return new Promise((resolve, reject) => {
+          const timer = setTimeout(() => {
+            if (!this.pendingZero) return;
+            this.pendingZero = null;
+            reject(new Error('Tempo esgotado aguardando ZERO_OK.'));
+          }, timeout);
+
+          this.pendingZero = {
+            resolve: () => { clearTimeout(timer); this.pendingZero = null; resolve(); },
+            reject: (error) => { clearTimeout(timer); this.pendingZero = null; reject(error); },
+          };
+
+          this.send('ZERO').catch((error) => this.rejectZero(error));
+        });
+      }
+
+      resolveGoto() {
+        if (this.pendingGoto) this.pendingGoto.resolve();
+      }
+      rejectGoto(error) {
+        if (this.pendingGoto) this.pendingGoto.reject(error);
+      }
+      resolveIma(actual) {
+        if (!this.pendingIma) return;
+        if (actual === this.pendingIma.requested) this.pendingIma.resolve();
+        else this.pendingIma.reject(new Error('O Arduino respondeu um estado de ímã diferente.'));
+      }
+      rejectIma(error) {
+        if (this.pendingIma) this.pendingIma.reject(error);
+      }
+      resolveZero() {
+        if (this.pendingZero) this.pendingZero.resolve();
+      }
+      rejectZero(error) {
+        if (this.pendingZero) this.pendingZero.reject(error);
+      }
+
+      async stop() {
+        try { await this.send('STOP'); } catch { /* ignore */ }
+        try { await this.send('IMA,0'); } catch { /* ignore */ }
+      }
+
+      async disconnect() {
+        this.closing = true;
+        this.active = false;
+        this.rejectGoto(new Error('Desconectado.'));
+        this.rejectIma(new Error('Desconectado.'));
+        this.rejectZero(new Error('Desconectado.'));
+        try { await this.reader?.cancel(); } catch { /* ignore */ }
+        try { this.reader?.releaseLock(); } catch { /* ignore */ }
+        try { this.writer?.releaseLock(); } catch { /* ignore */ }
+        try { await this.port?.close(); } catch { /* ignore */ }
+        this.reader = null;
+        this.writer = null;
+        this.port = null;
+      }
+    }
+
+    function serialOnDisconnect(error) {
+      const wasConnected = serial.connected;
+      const link = serial.link;
+      serial.connected = false;
+      serial.connecting = false;
+      serial.link = null;
+      busy = false;
+      stopMagnetWatchdog();
+      setUI();
+      if (link) link.disconnect().catch(() => {});
+      if (wasConnected) {
+        setPhase('Conexão com o Arduino perdida.');
+        toast(error?.message || 'Conexão com o Arduino perdida.', true);
+      }
+    }
+
+    async function connectSerial() {
+      if (!('serial' in navigator)) {
+        toast('Web Serial não está disponível. Use Chrome/Edge pelo link do app.', true);
+        return;
+      }
+      if (serial.connecting || serial.connected) return;
+
+      serial.connecting = true;
+      const link = new SerialLink();
+      serial.link = link;
+      setUI();
+
+      try {
+        await link.connect();
+        if (!link.active || serial.link !== link) {
+          throw new Error('Conexão encerrada durante a inicialização.');
+        }
+        serial.connected = true;
+        serial.connecting = false;
+        setPhase('Conectado. Confira a origem (ZERAR) e clique em Iniciar calibração.');
+        toast('Arduino conectado.');
+      } catch (error) {
+        serial.connecting = false;
+        serial.connected = false;
+        if (serial.link === link) serial.link = null;
+        try { await link.disconnect(); } catch { /* ignore */ }
+        setPhase('Falha ao conectar.');
+        toast(`Falha ao conectar: ${error.name === 'NotFoundError' ? 'nenhuma porta selecionada.' : error.message}`, true);
+      } finally {
+        setUI();
+      }
+    }
+
+    async function disconnectSerial() {
+      const link = serial.link;
+      serial.connected = false;
+      serial.connecting = false;
+      serial.link = null;
+      busy = false;
+      stopMagnetWatchdog();
+      setUI();
+      if (link) {
+        try { await link.stop(); } catch { /* ignore */ }
+        try { await link.disconnect(); } catch { /* ignore */ }
+      }
+      serial.magnet = false;
+      setPhase('Desconectado.');
+      setUI();
+      toast('Arduino desconectado.');
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Fluxo de calibração                                                */
+    /* ------------------------------------------------------------------ */
+
+    async function moveToPiece(index, activate = true) {
+      const piece = pieces[index];
+      if (!piece) return;
+
+      // Ao sair da peça atual, ela já está liberada na casa — com ou sem ímã.
+      if (current >= 0 && current !== index && pieces[current]) {
+        visited.add(pieces[current].square);
+      }
+      if (serial.magnet) {
+        await serial.link.ima(false, 4000);
+      }
+
+      const xy = squareToXY(piece.square);
+      setPhase(`Indo até ${piece.square} (${fmt1(xy.x)} / ${fmt1(xy.y)} mm)...`);
+      await serial.link.goto(xy.x, xy.y);
+      serial.pos = { x: xy.x, y: xy.y };
+
+      current = index;
+      finished = false;
+      visited.delete(piece.square);
+      renderAll();
+
+      if (activate) {
+        setPhase(`Ligando o ímã em ${piece.square}...`);
+        await serial.link.ima(true, 4000);
+        setPhase(
+          `Ímã ligado em ${piece.square}. Coloque/confira a peça e clique em “Soltar e próxima”.`
+        );
+      } else {
+        setPhase(`Posicionado em ${piece.square}.`);
+      }
+
+      renderAll();
+    }
+
+    async function runAction(action) {
+      if (!serial.connected || !serial.link || busy) return;
+      busy = true;
+      setUI();
+      try {
+        await action();
+      } catch (error) {
+        setPhase(`Erro: ${error.message}`);
+        toast(`Erro: ${error.message}`, true);
+      } finally {
+        busy = false;
+        setUI();
+      }
+    }
+
+    function jumpTo(index) {
+      if (busy) return;
+      runAction(() => moveToPiece(index, true));
+    }
+
+    function startCalibration() {
+      if (busy || !serial.connected) return;
+      if (finished) {
+        visited.clear();
+        current = -1;
+        finished = false;
+        renderAll();
+      }
+      runAction(() => moveToPiece(0, true));
+    }
+
+    function nextPiece() {
+      if (busy || !serial.connected) return;
+      runAction(async () => {
+        if (current < 0) {
+          await moveToPiece(0, true);
+          return;
+        }
+
+        if (current >= pieces.length - 1) {
+          if (serial.magnet) {
+            await serial.link.ima(false, 4000);
+          }
+          visited.add(pieces[current].square);
+
+          if (visited.size < pieces.length) {
+            const next = pieces.findIndex((piece) => !visited.has(piece.square));
+            if (next >= 0) {
+              setPhase(
+                `Faltam ${pieces.length - visited.size} peças. Indo para ${pieces[next].square}...`
+              );
+              await moveToPiece(next, true);
+              return;
+            }
+          }
+
+          setPhase('Calibração concluída. Voltando a 0,0...');
+          await serial.link.goto(0, 0);
+          serial.pos = { x: 0, y: 0 };
+          current = -1;
+          finished = true;
+          setPhase('Calibração concluída. Todas as peças foram visitadas.');
+          renderAll();
+          toast('Calibração concluída. Ímã desligado e mesa em 0,0.');
+          return;
+        }
+
+        await moveToPiece(current + 1, true);
+      });
+    }
+
+    function previousPiece() {
+      if (busy || !serial.connected || current <= 0) return;
+      runAction(() => moveToPiece(current - 1, true));
+    }
+
+    function repeatPiece() {
+      if (busy || !serial.connected || current < 0) return;
+      runAction(() => moveToPiece(current, true));
+    }
+
+    function magnetOn() {
+      if (busy || !serial.connected || !serial.link || serial.magnet || current < 0) return;
+      runAction(async () => {
+        await serial.link.ima(true, 4000);
+        setPhase(`Ímã ligado em ${pieces[current].square}.`);
+      });
+    }
+
+    function magnetOff() {
+      if (busy || !serial.connected || !serial.link || !serial.magnet) return;
+      runAction(async () => {
+        await serial.link.ima(false, 4000);
+        setPhase('Ímã desligado.');
+      });
+    }
+
+    function stopAll() {
+      if (!serial.link) return;
+      serial.link.stop().catch(() => {});
+      setPhase('Parando movimento e desligando o ímã...');
+    }
+
+    function zeroMachine() {
+      if (busy || !serial.connected || !serial.link) return;
+      const accepted = window.confirm(
+        'Posicione fisicamente a mesa em X=0, Y=0 antes de continuar.\n\n' +
+        'O ZERO define a posição atual como 0,0.'
+      );
+      if (!accepted) return;
+      runAction(async () => {
+        await serial.link.zero();
+        serial.pos = { x: 0, y: 0 };
+        setPhase('Origem definida em 0,0.');
+      });
+    }
+
+    function homeMachine() {
+      if (busy || !serial.connected || !serial.link) return;
+      runAction(async () => {
+        if (serial.magnet) {
+          if (current >= 0 && pieces[current]) visited.add(pieces[current].square);
+          await serial.link.ima(false, 4000);
+        }
+        await serial.link.goto(0, 0);
+        serial.pos = { x: 0, y: 0 };
+        setPhase('Mesa em 0,0.');
+        renderAll();
+      });
+    }
+
+    function resetProgress() {
+      if (busy || !serial.connected || !serial.link) return;
+      runAction(async () => {
+        if (serial.magnet) await serial.link.ima(false, 4000);
+        await serial.link.goto(0, 0);
+        serial.pos = { x: 0, y: 0 };
+        current = -1;
+        visited.clear();
+        finished = false;
+        setPhase('Progresso reiniciado. Clique em Iniciar calibração.');
+        renderAll();
+      });
+    }
+
+    async function loadPosition() {
+      if (busy) return;
+      let nextPieces;
+      try {
+        nextPieces = parseFen($('fenInput').value);
+      } catch (error) {
+        toast(error.message, true);
+        return;
+      }
+
+      if (serial.connected && serial.link && serial.magnet) {
+        busy = true;
+        setUI();
+        try { await serial.link.ima(false, 4000); } catch { /* ignore */ }
+        busy = false;
+      }
+
+      pieces = nextPieces;
+      pieceBySquare = new Map(pieces.map((piece) => [piece.square, piece]));
+      current = -1;
+      visited.clear();
+      finished = false;
+      setPhase(`Posição carregada: ${pieces.length} peças. Clique em Iniciar calibração.`);
+      renderAll();
+      toast(`${pieces.length} peças carregadas.`);
+    }
+
+    function setOrientation(value) {
+      orientation = ['bl', 'br', 'tl', 'tr'].includes(value) ? value : 'bl';
+      if (current >= 0) {
+        current = -1;
+        visited.clear();
+        finished = false;
+        setPhase('Canto do a1 alterado. A calibração foi reiniciada; clique em Iniciar.');
+      }
+      renderAll();
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Eventos                                                            */
+    /* ------------------------------------------------------------------ */
+
+    $('connectBtn').addEventListener('click', connectSerial);
+    $('disconnectBtn').addEventListener('click', disconnectSerial);
+    $('zeroBtn').addEventListener('click', zeroMachine);
+    $('homeBtn').addEventListener('click', homeMachine);
+    $('magnetOffBtn').addEventListener('click', magnetOff);
+    $('stopBtn').addEventListener('click', stopAll);
+    $('startBtn').addEventListener('click', startCalibration);
+    $('nextBtn').addEventListener('click', nextPiece);
+    $('prevBtn').addEventListener('click', previousPiece);
+    $('repeatBtn').addEventListener('click', repeatPiece);
+    $('magnetOnBtn').addEventListener('click', magnetOn);
+    $('loadFenBtn').addEventListener('click', loadPosition);
+    $('resetBtn').addEventListener('click', resetProgress);
+    $('orientationSelect').addEventListener('change', (event) => setOrientation(event.target.value));
+
+    $('fenInput').addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        loadPosition();
+      }
+    });
+
+    /* ------------------------------------------------------------------ */
+    /* Inicialização                                                      */
+    /* ------------------------------------------------------------------ */
+
+    pieces = parseFen(DEFAULT_FEN);
+    pieceBySquare = new Map(pieces.map((piece) => [piece.square, piece]));
+    renderAll();
+    setPhase('Aguardando conexão. Confira a origem física antes de movimentar.');
+  </script>
+</body>
+</html>

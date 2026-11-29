@@ -60,6 +60,18 @@ antes de qualquer movimento. Também há **ZERAR**, **Ir a 0,0**, **Ímã OFF** 
 **PARAR**. O desenho e os downloads funcionam também em `file://`, mas o Web
 Serial deve ser usado pelo localhost.
 
+### Calibração/posicionamento das peças
+
+Abra **`ferramentas/calibrar_pecas.html`** (ou o link “Calibrar posições das
+peças” em Ajustes da mesa). A ferramenta percorre **todas as casas ocupadas** da
+posição inicial (FEN editável), leva o ímã ao centro da casa e liga. Ao clicar
+em **Soltar e próxima**, o ímã desliga, deixa a peça na casa e avança para a
+próxima. No fim, todas as peças ficam no tabuleiro e a máquina volta a 0,0.
+
+Ela usa o mesmo canto físico do a1 configurado no app e não usa a área externa
+do descarte. A porta serial é exclusiva: desconecte a Mesa XY do app ou feche o
+Monitor Serial do Arduino antes de conectar na ferramenta.
+
 ### Mãos livres e acessibilidade
 
 - Ative **Mãos livres** no painel Voz. Depois da primeira permissão do
