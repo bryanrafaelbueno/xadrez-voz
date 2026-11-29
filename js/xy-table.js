@@ -11,8 +11,9 @@
    ========================================================================== */
 
 const CFG = {
-  board: { x0: 75, y0: 75, x1: 325, y1: 325 },
-  square: 31.25,
+  // Mesa 400×400 mm; tabuleiro 264×264 mm centralizado de 68 a 332 mm.
+  board: { x0: 68, y0: 68, x1: 332, y1: 332 },
+  square: 33,
   work: 400,
   workMargin: 12,
   gridPerSquare: 20,
@@ -20,8 +21,8 @@ const CFG = {
     enabled: true,
     side: 'left',
     x: 20,
-    y0: 42,
-    gap: 31.25,
+    y0: 51.5,
+    gap: 33,
     slots: 10,
   },
   stepsPerMm: 80,
@@ -1938,7 +1939,7 @@ const PANEL_TEMPLATE = `
 
     <p class="hint">
       A mesa física é a mesma do Controle_XY: área de trabalho de 0 a 400 mm,
-      tabuleiro centralizado de 75 a 325 mm, origem 0,0 e 80 passos/mm. O descarte usa a faixa
+      tabuleiro centralizado de 68 a 332 mm, origem 0,0 e 80 passos/mm. O descarte usa a faixa
       externa ao tabuleiro no lado escolhido e assume que a peça foi retirada.
       Ajuste a folga ao diâmetro real das peças.
     </p>

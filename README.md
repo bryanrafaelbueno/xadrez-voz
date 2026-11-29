@@ -29,10 +29,10 @@
 7. **Capturas sem remoção manual:** a máquina leva a peça capturada para um
    **ponto de descarte** na faixa externa ao tabuleiro e o app considera que
    ela já foi retirada. Não há painel de vagas/peças: o descarte é tratado como
-   lixo. O lado pode ser a esquerda (padrão, faixa 0–75 mm) ou a direita
-   (faixa 325–400 mm), em **Ajustes da mesa**. Coordenadas calculadas:
-   **X=20 mm** à esquerda ou **X=380 mm** à direita; **Y=42,0 a 323,3 mm**,
-   em pontos de 31,25 mm.
+   lixo. O lado pode ser a esquerda (padrão, faixa 0–68 mm) ou a direita
+   (faixa 332–400 mm), em **Ajustes da mesa**. Coordenadas calculadas:
+   **X=20 mm** à esquerda ou **X=380 mm** à direita; **Y=51,5 a 348,5 mm**,
+   em pontos de 33 mm.
 
 ### Gabarito para desenhar o tabuleiro
 
@@ -48,7 +48,7 @@ cotas, as coordenadas de cada linha e de cada casa, e permite baixar:
 
 Ela usa a mesma origem do Controle_XY: `0,0` no canto inferior esquerdo, X para
 a direita e Y para cima. O padrão é mesa 400×400 mm, tabuleiro centralizado de
-75–325 mm e casas de 31,25 mm.
+68–332 mm e casas de 33 mm.
 
 Com **Chrome ou Edge** e o gabarito aberto pelo endereço local do app
 (`http://127.0.0.1:8765/ferramentas/demarcar_tabuleiro.html`), o painel **Mesa
@@ -79,7 +79,7 @@ Serial deve ser usado pelo localhost.
   interrompa a partida por causa de conversas do ambiente.
 
 Coordenadas físicas: área de trabalho de **0 a 400 mm**, tabuleiro centralizado
-de **75 a 325 mm**, casas de **31,25 mm**, origem da máquina em **0,0**, firmware
+de **68 a 332 mm**, casas de **33 mm**, origem da máquina em **0,0**, firmware
 do `Controle_XY.ino` a **80 passos/mm**. A configuração do canto físico do a1
 fica em **Ajustes da mesa**.
 
