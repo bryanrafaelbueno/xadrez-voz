@@ -112,6 +112,12 @@
 
     .btn:active { transform: translateY(0); }
 
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
     .btn.primary {
       border-color: rgba(76, 227, 170, 0.34);
       background: linear-gradient(180deg, rgba(76, 227, 170, 0.22), rgba(23, 157, 112, 0.16));
@@ -121,6 +127,28 @@
     .btn.primary:hover {
       border-color: rgba(76, 227, 170, 0.55);
       background: linear-gradient(180deg, rgba(76, 227, 170, 0.3), rgba(23, 157, 112, 0.22));
+    }
+
+    .btn.warn {
+      border-color: rgba(242, 187, 97, 0.4);
+      background: linear-gradient(180deg, rgba(242, 187, 97, 0.18), rgba(242, 187, 97, 0.07));
+      color: #ffe8bd;
+    }
+
+    .btn.warn:hover {
+      border-color: rgba(242, 187, 97, 0.62);
+      background: linear-gradient(180deg, rgba(242, 187, 97, 0.26), rgba(242, 187, 97, 0.11));
+    }
+
+    .btn.danger {
+      border-color: rgba(255, 133, 133, 0.38);
+      background: rgba(255, 133, 133, 0.08);
+      color: #ffd1d1;
+    }
+
+    .btn.danger:hover {
+      border-color: rgba(255, 133, 133, 0.6);
+      background: rgba(255, 133, 133, 0.14);
     }
 
     .btn.compact {
@@ -875,7 +903,7 @@
           <h2><span class="serial-dot" id="serialDot"></span> Mesa física</h2>
           <p class="side-note" id="serialHint">
             Conecte o Arduino para posicionar o eletroímã no centro da casa selecionada.
-            O ímã fica desligado durante a marcação.
+            O movimento de marcação é sempre feito com o ímã desligado.
           </p>
 
           <div class="serial-actions">
@@ -891,6 +919,10 @@
           <div class="serial-actions">
             <button class="btn compact" type="button" id="serialZero">ZERAR</button>
             <button class="btn compact" type="button" id="serialHome">Ir a 0,0</button>
+          </div>
+
+          <div class="serial-actions">
+            <button class="btn compact warn" type="button" id="serialMagnetOn" title="Liga o eletroímã manualmente; o movimento desliga antes de sair.">Ligar ímã</button>
             <button class="btn compact" type="button" id="serialMagnetOff">Ímã OFF</button>
             <button class="btn compact danger" type="button" id="serialStop">PARAR</button>
           </div>
@@ -1531,6 +1563,27 @@
         toast('Movimento parado e ímã desligado.');
       }
 
+      async function magnetOnSerial() {
+        if (!serial.connected || !serial.link || serial.busy || serial.magnet) return;
+        const accepted = window.confirm(
+          'Ligar o eletroímã manualmente?\n\n' +
+          'Use para teste ou para segurar algo. O botão “Mover” desliga o ímã antes de sair do lugar.\n' +
+          'Não deixe ligado por muito tempo: o eletroímã pode aquecer.'
+        );
+        if (!accepted) return;
+        serial.busy = true;
+        setSerialUI();
+        try {
+          await serial.link.ima(true, 4000);
+          toast('Ímã ligado. Desligue após o uso.');
+        } catch (error) {
+          toast(`Ímã: ${error.message}`);
+        } finally {
+          serial.busy = false;
+          setSerialUI();
+        }
+      }
+
       async function magnetOffSerial() {
         if (!serial.connected || !serial.link || serial.busy) return;
         try {
@@ -1566,6 +1619,11 @@
           if (btn) btn.disabled = !connected || serial.busy || serial.connecting;
         }
 
+        const magnetOnBtn = $('serialMagnetOn');
+        if (magnetOnBtn) {
+          magnetOnBtn.disabled = !connected || serial.busy || serial.connecting || serial.magnet;
+        }
+
         // PARAR precisa funcionar justamente durante um movimento.
         const stopBtn = $('serialStop');
         if (stopBtn) stopBtn.disabled = !connected || serial.connecting;
@@ -1585,9 +1643,16 @@
 
         const hint = $('serialHint');
         if (hint) {
-          hint.textContent = connected
-            ? 'Conectado. Selecione uma casa e mande o ímã até o centro; ele fica desligado.'
-            : 'Conecte o Arduino para posicionar o eletroímã no centro da casa selecionada. O ímã fica desligado durante a marcação.';
+          if (!connected) {
+            hint.textContent =
+              'Conecte o Arduino para posicionar o eletroímã no centro da casa selecionada. O movimento de marcação é sempre feito com o ímã desligado.';
+          } else if (serial.magnet) {
+            hint.textContent =
+              'Ímã ligado manualmente. Use “Ímã OFF” ou “PARAR” para desligar; “Mover” desliga antes de se deslocar.';
+          } else {
+            hint.textContent =
+              'Conectado. Selecione uma casa e mande o ímã até o centro; o movimento usa o ímã desligado.';
+          }
         }
 
         const target = $('serialTarget');
@@ -2727,6 +2792,7 @@
         $('serialDisconnect').addEventListener('click', disconnectSerial);
         $('serialZero').addEventListener('click', zeroSerial);
         $('serialHome').addEventListener('click', homeSerial);
+        $('serialMagnetOn').addEventListener('click', magnetOnSerial);
         $('serialMagnetOff').addEventListener('click', magnetOffSerial);
         $('serialStop').addEventListener('click', stopSerial);
         $('serialMove').addEventListener('click', moveToSelectedSquare);
