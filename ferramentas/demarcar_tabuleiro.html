@@ -37,6 +37,8 @@
 
     button, input, select { font: inherit; }
 
+    [hidden] { display: none !important; }
+
     .app {
       width: min(1500px, 100%);
       margin: 0 auto;
@@ -429,6 +431,66 @@
       text-overflow: ellipsis;
     }
 
+    .serial-panel .side-note { margin-top: 7px; }
+
+    .serial-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 5px;
+      border-radius: 50%;
+      background: var(--muted-2);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.04);
+      vertical-align: 1px;
+    }
+
+    .serial-dot.on {
+      background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(76, 227, 170, 0.12), 0 0 10px rgba(76, 227, 170, 0.6);
+    }
+
+    .serial-dot.busy {
+      background: var(--amber);
+      box-shadow: 0 0 0 3px rgba(242, 187, 97, 0.12), 0 0 10px rgba(242, 187, 97, 0.45);
+    }
+
+    .serial-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 7px;
+    }
+
+    .serial-actions .btn { flex: 1 1 auto; }
+
+    .serial-readout {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 5px;
+      margin-top: 8px;
+      padding: 6px 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.13);
+      color: var(--muted-2);
+      font-size: 8.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .serial-readout b { color: #dce8f1; font-weight: 650; }
+
+    .serial-move {
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .serial-move:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
     .selected-box {
       min-height: 106px;
       padding: 9px;
@@ -809,6 +871,37 @@
           </p>
         </section>
 
+        <section class="panel serial-panel">
+          <h2><span class="serial-dot" id="serialDot"></span> Mesa física</h2>
+          <p class="side-note" id="serialHint">
+            Conecte o Arduino para posicionar o eletroímã no centro da casa selecionada.
+            O ímã fica desligado durante a marcação.
+          </p>
+
+          <div class="serial-actions">
+            <button class="btn primary compact" type="button" id="serialConnect">Conectar Arduino</button>
+            <button class="btn compact" type="button" id="serialDisconnect" hidden>Desconectar</button>
+          </div>
+
+          <div class="serial-readout">
+            <span>Posição <b id="serialPos">0,00 / 0,00 mm</b></span>
+            <span>Ímã <b id="serialMagnet">OFF</b></span>
+          </div>
+
+          <div class="serial-actions">
+            <button class="btn compact" type="button" id="serialZero">ZERAR</button>
+            <button class="btn compact" type="button" id="serialHome">Ir a 0,0</button>
+            <button class="btn compact" type="button" id="serialMagnetOff">Ímã OFF</button>
+            <button class="btn compact danger" type="button" id="serialStop">PARAR</button>
+          </div>
+
+          <button class="btn primary compact serial-move" type="button" id="serialMove" disabled>
+            Mover ímã até a casa selecionada
+          </button>
+          <p class="side-note" id="serialTarget">Selecione uma casa no desenho.</p>
+          <p class="side-note" id="serialWebSerialNote"></p>
+        </section>
+
         <section class="panel">
           <h2>Casa selecionada</h2>
           <div class="selected-box" id="selectedBox">
@@ -938,7 +1031,18 @@
       let selected = null;
       let hovered = null;
       let toastTimer = null;
+      const SERIAL_BAUD = 115200;
+      const STEPS_PER_MM = 80;
+      const serial = {
+        link: null,
+        connected: false,
+        connecting: false,
+        busy: false,
+        magnet: false,
+        pos: { x: 0, y: 0 },
+      };
 
+      const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
       const $ = (id) => document.getElementById(id);
 
       const el = (tag, attrs = {}, text = null) => {
@@ -1088,6 +1192,425 @@
         box.classList.add('show');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => box.classList.remove('show'), 2200);
+      }
+
+      /* ------------------------------------------------------------------ */
+      /* Mesa física (Web Serial)                                           */
+      /* ------------------------------------------------------------------ */
+
+      class SerialLink {
+        constructor() {
+          this.port = null;
+          this.reader = null;
+          this.writer = null;
+          this.active = false;
+          this.closing = false;
+          this.magnet = false;
+          this.pendingGoto = null;
+          this.pendingIma = null;
+          this.pendingZero = null;
+          this.chain = Promise.resolve();
+        }
+
+        async connect() {
+          if (!('serial' in navigator)) {
+            throw new Error('Web Serial indisponível. Use Chrome/Edge em localhost.');
+          }
+
+          this.port = await navigator.serial.requestPort();
+          await this.port.open({ baudRate: SERIAL_BAUD });
+          this.writer = this.port.writable.getWriter();
+          this.reader = this.port.readable.getReader();
+          this.active = true;
+
+          this.readLoop().catch((error) => {
+            if (!this.closing) serialOnDisconnect(error);
+          });
+
+          // O Arduino reinicia quando a porta é aberta.
+          await sleep(2200);
+          try { await this.send('STOP'); } catch { /* ignore */ }
+          try { await this.ima(false, 4000); } catch { /* ignore */ }
+          try { await this.send('POS'); } catch { /* ignore */ }
+        }
+
+        async readLoop() {
+          const decoder = new TextDecoder();
+          let buffer = '';
+
+          try {
+            while (this.active) {
+              const { value, done } = await this.reader.read();
+              if (done) break;
+              buffer += decoder.decode(value, { stream: true });
+              let index;
+              while ((index = buffer.indexOf('\n')) >= 0) {
+                const raw = buffer.slice(0, index);
+                buffer = buffer.slice(index + 1);
+                const line = raw.replace(/\r/g, '').trim();
+                if (line) this.handleLine(line);
+              }
+            }
+            if (!this.closing && this.active) {
+              throw new Error('Conexão serial encerrada.');
+            }
+          } catch (error) {
+            if (!this.closing) serialOnDisconnect(error);
+          } finally {
+            if (!this.closing) this.active = false;
+          }
+        }
+
+        handleLine(line) {
+          if (line.startsWith('POS,')) {
+            const [, rawX, rawY] = line.split(',');
+            const x = Number(rawX) / STEPS_PER_MM;
+            const y = Number(rawY) / STEPS_PER_MM;
+            if (Number.isFinite(x) && Number.isFinite(y)) serialOnPos(x, y);
+            return;
+          }
+          if (line === 'DONE') {
+            this.resolveGoto();
+            return;
+          }
+          if (line === 'STOPPED') {
+            this.rejectGoto(new Error('Movimento interrompido.'));
+            return;
+          }
+          if (line.startsWith('IMA,')) {
+            const on = line.slice(4).trim() === '1';
+            this.magnet = on;
+            serialOnMagnet(on);
+            this.resolveIma(on);
+            return;
+          }
+          if (line === 'ZERO_OK') {
+            serialOnPos(0, 0);
+            this.resolveZero();
+            return;
+          }
+          if (line.startsWith('ERRO')) {
+            const message = line.replace(/^ERRO,?/, '').trim() || line;
+            const error = new Error(`Arduino: ${message}`);
+            this.rejectGoto(error);
+            this.rejectIma(error);
+            this.rejectZero(error);
+            toast(error.message);
+          }
+        }
+
+        async send(command) {
+          if (!this.active || !this.writer) throw new Error('Porta serial fechada.');
+          this.chain = this.chain.catch(() => {}).then(async () => {
+            await this.writer.write(new TextEncoder().encode(`${command}\n`));
+          });
+          return this.chain;
+        }
+
+        goto(x, y, timeout = 45000) {
+          if (this.pendingGoto) return Promise.reject(new Error('GOTO já em execução.'));
+          return new Promise((resolve, reject) => {
+            const timer = setTimeout(() => {
+              if (!this.pendingGoto) return;
+              this.pendingGoto = null;
+              this.send('STOP').catch(() => {});
+              reject(new Error('Tempo esgotado aguardando DONE.'));
+            }, timeout);
+            this.pendingGoto = {
+              resolve: () => { clearTimeout(timer); this.pendingGoto = null; resolve(); },
+              reject: (error) => { clearTimeout(timer); this.pendingGoto = null; reject(error); },
+            };
+            this.send(`GOTO,${Number(x).toFixed(4).replace(/\.?0+$/, '')},${Number(y).toFixed(4).replace(/\.?0+$/, '')}`)
+              .catch((error) => this.rejectGoto(error));
+          });
+        }
+
+        ima(on, timeout = 6000) {
+          if (this.pendingIma) return Promise.reject(new Error('IMA já em execução.'));
+          return new Promise((resolve, reject) => {
+            const timer = setTimeout(() => {
+              if (!this.pendingIma) return;
+              this.pendingIma = null;
+              reject(new Error('Tempo esgotado aguardando IMA.'));
+            }, timeout);
+            this.pendingIma = {
+              requested: on,
+              resolve: () => { clearTimeout(timer); this.pendingIma = null; resolve(); },
+              reject: (error) => { clearTimeout(timer); this.pendingIma = null; reject(error); },
+            };
+            this.send(`IMA,${on ? 1 : 0}`).catch((error) => this.rejectIma(error));
+          });
+        }
+
+        zero(timeout = 10000) {
+          if (this.pendingZero) return Promise.reject(new Error('ZERO já em execução.'));
+          return new Promise((resolve, reject) => {
+            const timer = setTimeout(() => {
+              if (!this.pendingZero) return;
+              this.pendingZero = null;
+              reject(new Error('Tempo esgotado aguardando ZERO_OK.'));
+            }, timeout);
+            this.pendingZero = {
+              resolve: () => { clearTimeout(timer); this.pendingZero = null; resolve(); },
+              reject: (error) => { clearTimeout(timer); this.pendingZero = null; reject(error); },
+            };
+            this.send('ZERO').catch((error) => this.rejectZero(error));
+          });
+        }
+
+        resolveGoto() {
+          if (this.pendingGoto) this.pendingGoto.resolve();
+        }
+        rejectGoto(error) {
+          if (this.pendingGoto) this.pendingGoto.reject(error);
+        }
+        resolveIma(actual) {
+          if (!this.pendingIma) return;
+          if (actual === this.pendingIma.requested) this.pendingIma.resolve();
+          else this.pendingIma.reject(new Error('O Arduino respondeu um estado de ímã diferente.'));
+        }
+        rejectIma(error) {
+          if (this.pendingIma) this.pendingIma.reject(error);
+        }
+        resolveZero() {
+          if (this.pendingZero) this.pendingZero.resolve();
+        }
+        rejectZero(error) {
+          if (this.pendingZero) this.pendingZero.reject(error);
+        }
+
+        async stop() {
+          try { await this.send('STOP'); } catch { /* ignore */ }
+          try { await this.send('IMA,0'); } catch { /* ignore */ }
+        }
+
+        async disconnect() {
+          this.closing = true;
+          this.active = false;
+          this.rejectGoto(new Error('Desconectado.'));
+          this.rejectIma(new Error('Desconectado.'));
+          this.rejectZero(new Error('Desconectado.'));
+          try { await this.reader?.cancel(); } catch { /* ignore */ }
+          try { this.reader?.releaseLock(); } catch { /* ignore */ }
+          try { this.writer?.releaseLock(); } catch { /* ignore */ }
+          try { await this.port?.close(); } catch { /* ignore */ }
+          this.reader = null;
+          this.writer = null;
+          this.port = null;
+        }
+      }
+
+      function serialOnPos(x, y) {
+        serial.pos = { x, y };
+        setSerialUI();
+      }
+
+      function serialOnMagnet(on) {
+        serial.magnet = Boolean(on);
+        setSerialUI();
+      }
+
+      function serialOnDisconnect(error) {
+        const wasConnected = serial.connected;
+        const link = serial.link;
+        serial.connected = false;
+        serial.connecting = false;
+        serial.busy = false;
+        serial.link = null;
+        setSerialUI();
+        if (link) link.disconnect().catch(() => {});
+        if (wasConnected) toast(error?.message || 'Conexão com o Arduino perdida.');
+      }
+
+      async function connectSerial() {
+        if (!('serial' in navigator)) {
+          toast('Web Serial não está disponível. Use Chrome/Edge pelo link do app.');
+          return;
+        }
+        if (serial.connecting || serial.connected) return;
+
+        serial.connecting = true;
+        const link = new SerialLink();
+        serial.link = link;
+        setSerialUI();
+        try {
+          await link.connect();
+          if (!link.active || serial.link !== link) {
+            throw new Error('Conexão encerrada durante a inicialização.');
+          }
+          serial.connected = true;
+          serial.connecting = false;
+          serial.busy = false;
+          setSerialUI();
+          toast('Arduino conectado. Selecione uma casa e clique em mover.');
+        } catch (error) {
+          serial.connecting = false;
+          serial.connected = false;
+          if (serial.link === link) serial.link = null;
+          try { await link.disconnect(); } catch { /* ignore */ }
+          setSerialUI();
+          const message = error.name === 'NotFoundError'
+            ? 'nenhuma porta selecionada.'
+            : error.message;
+          toast(`Falha ao conectar: ${message}`);
+        }
+      }
+
+      async function disconnectSerial() {
+        const link = serial.link;
+        serial.connected = false;
+        serial.connecting = false;
+        serial.busy = false;
+        serial.link = null;
+        setSerialUI();
+        if (link) {
+          try { await link.stop(); } catch { /* ignore */ }
+          try { await link.disconnect(); } catch { /* ignore */ }
+        }
+        serial.magnet = false;
+        setSerialUI();
+        toast('Arduino desconectado.');
+      }
+
+      async function moveSerialTo(x, y, label) {
+        if (!serial.connected || !serial.link || serial.busy) return;
+        serial.busy = true;
+        setSerialUI();
+        try {
+          // Segurança: o eletroímã nunca deve estar ligado durante a marcação.
+          await serial.link.ima(false, 4000);
+          await serial.link.goto(x, y);
+          serial.pos = { x, y };
+          toast(`${label} · X ${fmt2(x)} / Y ${fmt2(y)} mm`);
+        } catch (error) {
+          toast(`Movimento: ${error.message}`);
+        } finally {
+          serial.busy = false;
+          setSerialUI();
+        }
+      }
+
+      async function moveToSelectedSquare() {
+        if (!selected) {
+          toast('Selecione uma casa no desenho primeiro.');
+          return;
+        }
+        await moveSerialTo(selected.cx, selected.cy, `Casa ${selected.name}`);
+      }
+
+      async function homeSerial() {
+        await moveSerialTo(0, 0, 'Origem');
+      }
+
+      async function zeroSerial() {
+        if (!serial.connected || !serial.link || serial.busy) return;
+        const accepted = window.confirm(
+          'Posicione fisicamente a mesa em X=0, Y=0 antes de continuar.\n\n' +
+          'O ZERO define a posição atual como 0,0.'
+        );
+        if (!accepted) return;
+        serial.busy = true;
+        setSerialUI();
+        try {
+          await serial.link.zero();
+          serial.pos = { x: 0, y: 0 };
+          toast('Origem definida em 0,0.');
+        } catch (error) {
+          toast(`ZERO: ${error.message}`);
+        } finally {
+          serial.busy = false;
+          setSerialUI();
+        }
+      }
+
+      async function stopSerial() {
+        if (!serial.link) return;
+        try { await serial.link.stop(); } catch { /* ignore */ }
+        serial.busy = false;
+        serialOnMagnet(false);
+        toast('Movimento parado e ímã desligado.');
+      }
+
+      async function magnetOffSerial() {
+        if (!serial.connected || !serial.link || serial.busy) return;
+        try {
+          await serial.link.ima(false, 4000);
+          toast('Ímã desligado.');
+        } catch (error) {
+          toast(`Ímã: ${error.message}`);
+        }
+      }
+
+      function setSerialUI() {
+        const connected = serial.connected && serial.link?.active;
+        const dot = $('serialDot');
+        if (dot) {
+          dot.className = 'serial-dot';
+          if (serial.connecting) dot.classList.add('busy');
+          else if (connected) dot.classList.add('on');
+        }
+
+        const connectBtn = $('serialConnect');
+        if (connectBtn) {
+          connectBtn.hidden = connected;
+          connectBtn.disabled = serial.connecting || serial.busy;
+          connectBtn.textContent = serial.connecting ? 'Conectando...' : 'Conectar Arduino';
+        }
+        const disconnectBtn = $('serialDisconnect');
+        if (disconnectBtn) {
+          disconnectBtn.hidden = !connected;
+          disconnectBtn.disabled = serial.busy || serial.connecting;
+        }
+        for (const id of ['serialZero', 'serialHome', 'serialMagnetOff']) {
+          const btn = $(id);
+          if (btn) btn.disabled = !connected || serial.busy || serial.connecting;
+        }
+
+        // PARAR precisa funcionar justamente durante um movimento.
+        const stopBtn = $('serialStop');
+        if (stopBtn) stopBtn.disabled = !connected || serial.connecting;
+
+        const move = $('serialMove');
+        if (move) {
+          move.disabled = !connected || !selected || serial.busy || serial.connecting;
+        }
+
+        const pos = $('serialPos');
+        if (pos) pos.textContent = `${fmt2(serial.pos.x)} / ${fmt2(serial.pos.y)} mm`;
+        const magnet = $('serialMagnet');
+        if (magnet) {
+          magnet.textContent = serial.magnet ? 'ON' : 'OFF';
+          magnet.style.color = serial.magnet ? 'var(--amber)' : '#dce8f1';
+        }
+
+        const hint = $('serialHint');
+        if (hint) {
+          hint.textContent = connected
+            ? 'Conectado. Selecione uma casa e mande o ímã até o centro; ele fica desligado.'
+            : 'Conecte o Arduino para posicionar o eletroímã no centro da casa selecionada. O ímã fica desligado durante a marcação.';
+        }
+
+        const target = $('serialTarget');
+        if (target) {
+          target.textContent = selected
+            ? `Casa ${selected.name} · centro X ${fmt2(selected.cx)} / Y ${fmt2(selected.cy)} mm`
+            : 'Selecione uma casa no desenho.';
+        }
+
+        const note = $('serialWebSerialNote');
+        if (note) {
+          if (!('serial' in navigator)) {
+            note.textContent =
+              'Web Serial exige Chrome/Edge. Abra este gabarito pelo link no app (localhost 127.0.0.1:8765).';
+            note.style.color = 'var(--amber)';
+          } else if (location.protocol === 'file:') {
+            note.textContent =
+              'Para mover o ímã, abra o gabarito pelo link “Abrir gabarito de marcação” no app (localhost). O desenho e os downloads funcionam aqui.';
+            note.style.color = 'var(--amber)';
+          } else {
+            note.textContent = '';
+          }
+        }
       }
 
       /* ------------------------------------------------------------------ */
@@ -1697,12 +2220,16 @@
 
       function render() {
         clampState();
+        if (selected) {
+          selected = cellRect(selected.fileIdx, selected.rankIdx);
+        }
         const svg = $('boardSvg');
         buildSvg(svg, 'table', { screen: true });
         renderSummary();
         renderLinesTable();
         renderSquaresTable();
         renderSelected();
+        setSerialUI();
       }
 
       /* ------------------------------------------------------------------ */
@@ -1822,6 +2349,7 @@
           renderSquaresTable();
           toast(`Casa ${hit.name} · centro X ${fmt1(hit.cx)} / Y ${fmt1(hit.cy)} mm`);
         }
+        setSerialUI();
       }
 
       /* ------------------------------------------------------------------ */
@@ -2185,6 +2713,7 @@
           renderSelected();
           placeSelection();
           renderSquaresTable();
+          setSerialUI();
         });
 
         $('svgBoardBtn').addEventListener('click', () => downloadSvg('board'));
@@ -2193,6 +2722,14 @@
         $('copyLinesBtn').addEventListener('click', () => copyText(linesText(), 'Linhas copiadas.'));
         $('copySquaresBtn').addEventListener('click', () => copyText(csvText(), 'CSV copiado.'));
         $('printBtn').addEventListener('click', () => window.print());
+
+        $('serialConnect').addEventListener('click', connectSerial);
+        $('serialDisconnect').addEventListener('click', disconnectSerial);
+        $('serialZero').addEventListener('click', zeroSerial);
+        $('serialHome').addEventListener('click', homeSerial);
+        $('serialMagnetOff').addEventListener('click', magnetOffSerial);
+        $('serialStop').addEventListener('click', stopSerial);
+        $('serialMove').addEventListener('click', moveToSelectedSquare);
 
         const svg = $('boardSvg');
         svg.addEventListener('pointermove', handlePointerMove);

@@ -48,6 +48,14 @@ Ela usa a mesma origem do Controle_XY: `0,0` no canto inferior esquerdo, X para
 a direita e Y para cima. O padrão é mesa 400×400 mm, tabuleiro centralizado de
 75–325 mm e casas de 31,25 mm.
 
+Com **Chrome ou Edge** e o gabarito aberto pelo endereço local do app
+(`http://127.0.0.1:8765/ferramentas/demarcar_tabuleiro.html`), o painel **Mesa
+física** conecta o Arduino por Web Serial. Selecione uma casa no desenho ou na
+tabela e clique em **Mover ímã até a casa selecionada**: o gabarito envia
+`GOTO,x,y` para o **centro** da casa, sempre com o **ímã desligado**. Também há
+**ZERAR**, **Ir a 0,0**, **Ímã OFF** e **PARAR**. O desenho e os downloads
+funcionam também em `file://`, mas o Web Serial deve ser usado pelo localhost.
+
 ### Mãos livres e acessibilidade
 
 - Ative **Mãos livres** no painel Voz. Depois da primeira permissão do
