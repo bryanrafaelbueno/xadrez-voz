@@ -90,9 +90,14 @@ com **30–270 mm** ou o canto do a1 invertido. O app não tem sensor de peças:
 ele segue o FEN e a posição que você confirmou. Use o gabarito para conferir
 **a1**, **e4** e **h8** antes de executar lances.
 
-Com casas de **30 mm**, a folga de segurança padrão é **1 mm** e o raio padrão
-da peça é **8 mm**. Se o plano não for encontrado, ajuste esses valores ao
-tamanho real das peças.
+Com casas de **30 mm**, o padrão é **Ø 24 mm** de diâmetro da peça
+(**raio 12 mm**) e folga de segurança de **1 mm**. Se o plano não for
+encontrado, ajuste esses valores ao tamanho real das peças.
+
+As peças normais só podem circular **dentro do tabuleiro**. A faixa externa é
+reservada ao **descarte**; o planejamento de jogadas e desvios não usa a área
+externa. Se o caminho direto estiver bloqueado, o app desvia peças dentro do
+próprio tabuleiro e as devolve depois.
 
 Limitações físicas: a captura é automática e a peça descartada é considerada
 retirada; a promoção ainda exige trocar a peça física quando o app pedir; o

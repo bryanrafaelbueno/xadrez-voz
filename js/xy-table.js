@@ -246,13 +246,28 @@ function clearanceMM(settings) {
   return settings.pieceRadius * 2 + settings.safety;
 }
 
-function buildBlockedForBoard(board, excludeSquares, settings) {
+function buildBlockedForBoard(board, excludeSquares, settings, area = 'board') {
   const blocked = new Uint8Array(NODES * NODES);
   const excluded = new Set(excludeSquares);
 
+  // Peças normais só podem circular sobre o tabuleiro. A área externa
+  // (descarte/lixo) fica liberada apenas para a etapa de descarte.
+  const minX = area === 'work'
+    ? MIN_NODE
+    : Math.ceil((CFG.board.x0 + settings.pieceRadius) / CELL);
+  const maxX = area === 'work'
+    ? MAX_NODE
+    : Math.floor((CFG.board.x1 - settings.pieceRadius) / CELL);
+  const minY = area === 'work'
+    ? MIN_NODE
+    : Math.ceil((CFG.board.y0 + settings.pieceRadius) / CELL);
+  const maxY = area === 'work'
+    ? MAX_NODE
+    : Math.floor((CFG.board.y1 - settings.pieceRadius) / CELL);
+
   for (let y = 0; y < NODES; y += 1) {
     for (let x = 0; x < NODES; x += 1) {
-      if (x < MIN_NODE || x > MAX_NODE || y < MIN_NODE || y > MAX_NODE) {
+      if (x < minX || x > maxX || y < minY || y > maxY) {
         blocked[y * NODES + x] = 1;
       }
     }
@@ -406,13 +421,20 @@ function simplifyPath(nodes, blocked) {
   return out;
 }
 
-function planPathForBoard(board, fromSquare, toSquare, settings, cache = null) {
+function planPathForBoard(
+  board,
+  fromSquare,
+  toSquare,
+  settings,
+  cache = null,
+  area = 'board'
+) {
   if (fromSquare === toSquare) {
     return { ok: false, reason: 'A origem e o destino são a mesma casa.' };
   }
 
   const cacheKey = cache
-    ? `${boardSignature(board)}|${fromSquare}|${toSquare}|${settings.orientation}|${settings.pieceRadius}|${settings.safety}|${CFG.tray.enabled}|${CFG.tray.x}|${CFG.tray.y0}|${CFG.tray.gap}`
+    ? `${area}|${boardSignature(board)}|${fromSquare}|${toSquare}|${settings.orientation}|${settings.pieceRadius}|${settings.safety}|${CFG.tray.enabled}|${CFG.tray.x}|${CFG.tray.y0}|${CFG.tray.gap}`
     : null;
 
   if (cache && cache.has(cacheKey)) return cache.get(cacheKey);
@@ -427,7 +449,12 @@ function planPathForBoard(board, fromSquare, toSquare, settings, cache = null) {
 
   const start = squareToNode(fromSquare, settings.orientation);
   const goal = squareToNode(toSquare, settings.orientation);
-  const blocked = buildBlockedForBoard(board, [fromSquare, toSquare], settings);
+  const blocked = buildBlockedForBoard(
+    board,
+    [fromSquare, toSquare],
+    settings,
+    area
+  );
 
   const startIndex = start.iy * NODES + start.ix;
   const goalIndex = goal.iy * NODES + goal.ix;
@@ -1118,7 +1145,9 @@ function buildCapturePlan(board, info, settings) {
     board,
     capturedSquare,
     traySquare,
-    settings
+    settings,
+    null,
+    'work'
   );
 
   if (!discardPath.ok) {
@@ -1793,6 +1822,7 @@ class SimMachine {
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const SETTINGS_KEY = 'xvoz.xy.settings.v1';
+const SETTINGS_VERSION = 2;
 
 const PANEL_TEMPLATE = `
 <div class="xy-panel">
@@ -1922,9 +1952,9 @@ const PANEL_TEMPLATE = `
     <div class="xy-setting">
       <label for="xyRadius">
         Raio da base da peça
-        <span class="xy-setting-value" id="xyRadiusOut">8,0 mm</span>
+        <span class="xy-setting-value" id="xyRadiusOut">12,0 mm · Ø 24,0 mm</span>
       </label>
-      <input type="range" id="xyRadius" min="3" max="15" step="0.5" value="8">
+      <input type="range" id="xyRadius" min="3" max="15" step="0.5" value="12">
     </div>
 
     <div class="xy-setting">
@@ -1948,8 +1978,10 @@ const PANEL_TEMPLATE = `
       A mesa física é a mesma do Controle_XY: área de trabalho de 0 a 300 mm,
       tabuleiro centralizado de 30 a 270 mm, origem 0,0 e 106,67 passos/mm. O descarte usa a faixa
       externa ao tabuleiro no lado escolhido e assume que a peça foi retirada.
-      Ajuste a folga ao diâmetro real das peças. Com casas de 30 mm, a folga
-      padrão é 1 mm; aumente se as peças arrastarem.
+      As peças normais só circulam dentro do tabuleiro; a faixa externa é
+      usada apenas no descarte.
+      Ajuste o raio/folga ao diâmetro real. O padrão é <b>Ø 24 mm (raio 12 mm)</b>
+      e folga de 1 mm; aumente a folga se as peças arrastarem.
       <br>
       A marcação física precisa bater com essas medidas; se a mesa ainda estiver na
       marcação antiga, o ímã pode parar na casa errada.
@@ -2006,7 +2038,7 @@ export function createXYTable(options = {}) {
     enabled: true,
     settings: {
       orientation: 'bl',
-      pieceRadius: 8,
+      pieceRadius: 12,
       safety: 1,
       trayEnabled: true,
       traySide: 'left',
@@ -2250,7 +2282,8 @@ export function createXYTable(options = {}) {
       ui.radius.disabled = st.busy;
     }
     if (ui.radiusOut) {
-      ui.radiusOut.textContent = `${fmt1(st.settings.pieceRadius)} mm`;
+      ui.radiusOut.textContent =
+        `${fmt1(st.settings.pieceRadius)} mm · Ø ${fmt1(st.settings.pieceRadius * 2)} mm`;
     }
 
     if (ui.safety) {
@@ -2613,6 +2646,7 @@ export function createXYTable(options = {}) {
   function loadSettings() {
     try {
       const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+      const savedVersion = Number(saved.version) || 0;
       if (['bl', 'br', 'tl', 'tr'].includes(saved.orientation)) {
         st.settings.orientation = saved.orientation;
       }
@@ -2622,11 +2656,12 @@ export function createXYTable(options = {}) {
       if (Number.isFinite(Number(saved.safety))) {
         st.settings.safety = clamp(Number(saved.safety), 0, 8);
       }
-      // Casas de 30 mm: o padrão antigo 8/2 não encontrava desobstrução
-      // para o lance inicial g1-f3. Migra somente o padrão, preservando
-      // quem já tinha ajustado raio ou folga.
-      if (st.settings.pieceRadius === 8 && st.settings.safety === 2) {
-        st.settings.safety = 1;
+      // Peças calibradas em 24 mm de diâmetro (raio 12). Migra uma única
+      // vez o padrão antigo de 8 mm de raio e a folga antiga de 2 mm.
+      if (savedVersion < SETTINGS_VERSION) {
+        const oldRadius = st.settings.pieceRadius === 8;
+        if (oldRadius) st.settings.pieceRadius = 12;
+        if (oldRadius && st.settings.safety === 2) st.settings.safety = 1;
       }
       if (typeof saved.trayEnabled === 'boolean') {
         st.settings.trayEnabled = saved.trayEnabled;
@@ -2646,6 +2681,7 @@ export function createXYTable(options = {}) {
       localStorage.setItem(
         SETTINGS_KEY,
         JSON.stringify({
+          version: SETTINGS_VERSION,
           orientation: st.settings.orientation,
           pieceRadius: st.settings.pieceRadius,
           safety: st.settings.safety,
