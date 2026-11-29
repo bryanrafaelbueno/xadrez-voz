@@ -58,10 +58,10 @@ const float STEPS_PER_MM_X = 80.0 * (40.0 / 30.0);
 const float STEPS_PER_MM_Y = 80.0 * (40.0 / 30.0);
 
 // Limites fisicos dos eixos, em milimetros.
-// AJUSTE para o tamanho real do seu tabuleiro.
+// Mesa calibrada em 300 x 300 mm.
 
-const float MAX_X_MM = 400.0;
-const float MAX_Y_MM = 400.0;
+const float MAX_X_MM = 300.0;
+const float MAX_Y_MM = 300.0;
 
 // Velocidade dos motores.
 // Menor intervalo = maior velocidade.

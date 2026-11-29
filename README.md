@@ -29,9 +29,9 @@
 7. **Capturas sem remoção manual:** a máquina leva a peça capturada para um
    **ponto de descarte** na faixa externa ao tabuleiro e o app considera que
    ela já foi retirada. Não há painel de vagas/peças: o descarte é tratado como
-   lixo. O lado pode ser a esquerda (padrão, faixa 0–80 mm) ou a direita
-   (faixa 320–400 mm), em **Ajustes da mesa**. Coordenadas calculadas:
-   **X=20 mm** à esquerda ou **X=380 mm** à direita; **Y=65 a 335 mm**,
+   lixo. O lado pode ser a esquerda (padrão, faixa 0–30 mm) ou a direita
+   (faixa 270–300 mm), em **Ajustes da mesa**. Coordenadas calculadas:
+   **X=20 mm** à esquerda ou **X=280 mm** à direita; **Y=15 a 285 mm**,
    em pontos de 30 mm.
 
 ### Gabarito para desenhar o tabuleiro
@@ -47,8 +47,8 @@ cotas, as coordenadas de cada linha e de cada casa, e permite baixar:
 - **CSV** com centro e limites das 64 casas.
 
 Ela usa a mesma origem do Controle_XY: `0,0` no canto inferior esquerdo, X para
-a direita e Y para cima. O padrão é mesa 400×400 mm, tabuleiro centralizado de
-80–320 mm e casas de 30 mm.
+a direita e Y para cima. O padrão é mesa 300×300 mm, tabuleiro centralizado de
+30–270 mm e casas de 30 mm.
 
 Com **Chrome ou Edge** e o gabarito aberto pelo endereço local do app
 (`http://127.0.0.1:8765/ferramentas/demarcar_tabuleiro.html`), o painel **Mesa
@@ -78,15 +78,15 @@ Serial deve ser usado pelo localhost.
   aparecem avisos falados nem som de erro. Isso evita que a escuta contínua
   interrompa a partida por causa de conversas do ambiente.
 
-Coordenadas físicas: área de trabalho de **0 a 400 mm**, tabuleiro centralizado
-de **80 a 320 mm**, casas de **30 mm**, origem da máquina em **0,0**, firmware
+Coordenadas físicas: área de trabalho de **0 a 300 mm**, tabuleiro centralizado
+de **30 a 270 mm**, casas de **30 mm**, origem da máquina em **0,0**, firmware
 do `Controle_XY.ino` a **106,67 passos/mm** (80 × 40/30). A calibração atual
 corrige a medição em que um comando de **40 mm** andava cerca de **30 mm**.
 Reflash o `.ino` e mantenha o `stepsPerMm` do app igual ao firmware. A
 configuração do canto físico do a1 fica em **Ajustes da mesa**.
 
 Se o ímã parar na casa errada, quase sempre é a marcação física que não bate
-com **80–320 mm** ou o canto do a1 invertido. O app não tem sensor de peças:
+com **30–270 mm** ou o canto do a1 invertido. O app não tem sensor de peças:
 ele segue o FEN e a posição que você confirmou. Use o gabarito para conferir
 **a1**, **e4** e **h8** antes de executar lances.
 

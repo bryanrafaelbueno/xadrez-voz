@@ -11,17 +11,17 @@
    ========================================================================== */
 
 const CFG = {
-  // Mesa 400×400 mm; tabuleiro 240×240 mm centralizado de 80 a 320 mm.
-  board: { x0: 80, y0: 80, x1: 320, y1: 320 },
+  // Mesa 300×300 mm; tabuleiro 240×240 mm centralizado de 30 a 270 mm.
+  board: { x0: 30, y0: 30, x1: 270, y1: 270 },
   square: 30,
-  work: 400,
+  work: 300,
   workMargin: 12,
   gridPerSquare: 20,
   tray: {
     enabled: true,
     side: 'left',
     x: 20,
-    y0: 65,
+    y0: 15,
     gap: 30,
     slots: 10,
   },
@@ -1690,7 +1690,7 @@ class SimMachine {
     if (this.pending) {
       return Promise.reject(new Error('Já existe um movimento em andamento.'));
     }
-    if (x < 0 || x > 400 || y < 0 || y > 400) {
+    if (x < 0 || x > CFG.work || y < 0 || y > CFG.work) {
       return Promise.reject(new Error('Coordenada fora dos limites.'));
     }
 
@@ -1819,7 +1819,7 @@ const PANEL_TEMPLATE = `
   </p>
 
   <p class="hint" id="xyGeometryHint" style="color: var(--amber);">
-    Marcação física: casas de 30 mm, tabuleiro de 80 a 320 mm. Se a mesa ainda
+    Marcação física: casas de 30 mm, tabuleiro de 30 a 270 mm. Se a mesa ainda
     estiver na marcação antiga, o ímã pode pegar a peça errada.
   </p>
 
@@ -1938,15 +1938,15 @@ const PANEL_TEMPLATE = `
     <div class="xy-setting">
       <label>Mover manualmente</label>
       <div class="xy-grid">
-        <input type="number" id="xyManualX" min="0" max="400" step="0.1" value="0" placeholder="X mm">
-        <input type="number" id="xyManualY" min="0" max="400" step="0.1" value="0" placeholder="Y mm">
+        <input type="number" id="xyManualX" min="0" max="300" step="0.1" value="0" placeholder="X mm">
+        <input type="number" id="xyManualY" min="0" max="300" step="0.1" value="0" placeholder="Y mm">
       </div>
       <button class="btn compact" id="xyManualGo" type="button">Mover com ímã desligado</button>
     </div>
 
     <p class="hint">
-      A mesa física é a mesma do Controle_XY: área de trabalho de 0 a 400 mm,
-      tabuleiro centralizado de 80 a 320 mm, origem 0,0 e 106,67 passos/mm. O descarte usa a faixa
+      A mesa física é a mesma do Controle_XY: área de trabalho de 0 a 300 mm,
+      tabuleiro centralizado de 30 a 270 mm, origem 0,0 e 106,67 passos/mm. O descarte usa a faixa
       externa ao tabuleiro no lado escolhido e assume que a peça foi retirada.
       Ajuste a folga ao diâmetro real das peças. Com casas de 30 mm, a folga
       padrão é 1 mm; aumente se as peças arrastarem.
@@ -2946,11 +2946,11 @@ export function createXYTable(options = {}) {
       !Number.isFinite(x) ||
       !Number.isFinite(y) ||
       x < 0 ||
-      x > 400 ||
+      x > CFG.work ||
       y < 0 ||
-      y > 400
+      y > CFG.work
     ) {
-      feedback('As coordenadas devem estar entre 0 e 400 mm.', 'warning');
+      feedback(`As coordenadas devem estar entre 0 e ${CFG.work} mm.`, 'warning');
       return;
     }
 

@@ -827,7 +827,7 @@
 
           <div class="tool-group">
             <span class="tool-label">Atalhos</span>
-            <button class="btn compact" type="button" data-preset="default">80–320</button>
+            <button class="btn compact" type="button" data-preset="default">30–270</button>
             <button class="btn compact" type="button" data-preset="center">Centralizar</button>
             <button class="btn compact" type="button" data-preset="full">Mesa inteira</button>
           </div>
@@ -852,19 +852,19 @@
           <div class="fields">
             <div class="field">
               <label for="tableW">Mesa — largura X</label>
-              <div class="input-row"><input type="number" id="tableW" min="50" max="2000" step="0.1" value="400"><span class="unit">mm</span></div>
+              <div class="input-row"><input type="number" id="tableW" min="50" max="2000" step="0.1" value="300"><span class="unit">mm</span></div>
             </div>
             <div class="field">
               <label for="tableH">Mesa — profundidade Y</label>
-              <div class="input-row"><input type="number" id="tableH" min="50" max="2000" step="0.1" value="400"><span class="unit">mm</span></div>
+              <div class="input-row"><input type="number" id="tableH" min="50" max="2000" step="0.1" value="300"><span class="unit">mm</span></div>
             </div>
             <div class="field">
               <label for="boardX">Tabuleiro — X inicial</label>
-              <div class="input-row"><input type="number" id="boardX" min="0" max="2000" step="0.1" value="80"><span class="unit">mm</span></div>
+              <div class="input-row"><input type="number" id="boardX" min="0" max="2000" step="0.1" value="30"><span class="unit">mm</span></div>
             </div>
             <div class="field">
               <label for="boardY">Tabuleiro — Y inicial</label>
-              <div class="input-row"><input type="number" id="boardY" min="0" max="2000" step="0.1" value="80"><span class="unit">mm</span></div>
+              <div class="input-row"><input type="number" id="boardY" min="0" max="2000" step="0.1" value="30"><span class="unit">mm</span></div>
             </div>
           </div>
 
@@ -998,7 +998,7 @@
             <div class="callout">
               <b>1. Confira a mesa.</b> A origem <code>0,0</code> é o canto inferior esquerdo.
               X cresce para a direita e Y cresce para cima. O tabuleiro centralizado fica de
-              <code>80 a 320 mm</code> nos dois eixos.
+              <code>30 a 270 mm</code> nos dois eixos.
             </div>
             <div class="callout" style="margin-top:8px;">
               <b>2. Marque o contorno.</b> Comece pelo canto inicial do tabuleiro
@@ -1043,10 +1043,10 @@
       const PAD_TABLE = 24;
       const PAD_BOARD = 13;
       const DEFAULT = {
-        tableW: 400,
-        tableH: 400,
-        x0: 80,
-        y0: 80,
+        tableW: 300,
+        tableH: 300,
+        x0: 30,
+        y0: 30,
         sq: 30,
         orientation: 'bl',
         style: 'marking',
@@ -2674,10 +2674,10 @@
       function applyPreset(name) {
         if (name === 'default') {
           Object.assign(state, {
-            tableW: 400,
-            tableH: 400,
-            x0: 80,
-            y0: 80,
+            tableW: 300,
+            tableH: 300,
+            x0: 30,
+            y0: 30,
             sq: 30,
           });
         } else if (name === 'center') {
