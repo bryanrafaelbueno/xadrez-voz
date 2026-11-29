@@ -10,7 +10,7 @@ import {
 } from './chess.js';
 import { configForElo, levelForElo, eloForLevel, ELO_MIN, ELO_MAX, DEFAULT_ELO } from './ai.js';
 import { parseCommand, parsePromotionPiece } from './parser.js';
-import { createXYTable } from './xy-table.js?v=20261128-square40';
+import { createXYTable } from './xy-table.js?v=20261128-square30';
 import { VoiceInput } from './voice.js';
 import { Narrator } from './speech.js';
 import { Sounds } from './sound.js';

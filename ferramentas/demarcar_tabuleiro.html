@@ -827,7 +827,7 @@
 
           <div class="tool-group">
             <span class="tool-label">Atalhos</span>
-            <button class="btn compact" type="button" data-preset="default">40–360</button>
+            <button class="btn compact" type="button" data-preset="default">80–320</button>
             <button class="btn compact" type="button" data-preset="center">Centralizar</button>
             <button class="btn compact" type="button" data-preset="full">Mesa inteira</button>
           </div>
@@ -860,19 +860,19 @@
             </div>
             <div class="field">
               <label for="boardX">Tabuleiro — X inicial</label>
-              <div class="input-row"><input type="number" id="boardX" min="0" max="2000" step="0.1" value="40"><span class="unit">mm</span></div>
+              <div class="input-row"><input type="number" id="boardX" min="0" max="2000" step="0.1" value="80"><span class="unit">mm</span></div>
             </div>
             <div class="field">
               <label for="boardY">Tabuleiro — Y inicial</label>
-              <div class="input-row"><input type="number" id="boardY" min="0" max="2000" step="0.1" value="40"><span class="unit">mm</span></div>
+              <div class="input-row"><input type="number" id="boardY" min="0" max="2000" step="0.1" value="80"><span class="unit">mm</span></div>
             </div>
           </div>
 
           <div class="field" style="margin-top:9px;">
             <label for="squareSize">Tamanho da casa</label>
-            <div class="input-row"><input type="number" id="squareSize" min="5" max="100" step="0.01" value="40"><span class="unit">mm</span></div>
-            <input type="range" id="squareRange" min="10" max="60" step="0.25" value="40">
-            <div class="range-value"><span>10 mm</span><span>Lado do tabuleiro: <b id="sideValue">320,00 mm</b></span><span>60 mm</span></div>
+            <div class="input-row"><input type="number" id="squareSize" min="5" max="100" step="0.01" value="30"><span class="unit">mm</span></div>
+            <input type="range" id="squareRange" min="10" max="60" step="0.25" value="30">
+            <div class="range-value"><span>10 mm</span><span>Lado do tabuleiro: <b id="sideValue">240,00 mm</b></span><span>60 mm</span></div>
           </div>
 
           <div class="field" style="margin-top:9px;">
@@ -998,23 +998,23 @@
             <div class="callout">
               <b>1. Confira a mesa.</b> A origem <code>0,0</code> é o canto inferior esquerdo.
               X cresce para a direita e Y cresce para cima. O tabuleiro centralizado fica de
-              <code>40 a 360 mm</code> nos dois eixos.
+              <code>80 a 320 mm</code> nos dois eixos.
             </div>
             <div class="callout" style="margin-top:8px;">
               <b>2. Marque o contorno.</b> Comece pelo canto inicial do tabuleiro
-              (<code>X inicial, Y inicial</code>), marque o lado de <code>320 mm</code> e feche
+              (<code>X inicial, Y inicial</code>), marque o lado de <code>240 mm</code> e feche
               o quadrado. Confira as duas diagonais antes de riscar as linhas internas.
             </div>
           </div>
           <div>
             <div class="callout">
               <b>3. Divida as 8 casas.</b> Cada casa tem o lado indicado em “Tamanho da casa”
-              (padrão <code>40 mm</code>). Marque as linhas verticais e horizontais usando
+              (padrão <code>30 mm</code>). Marque as linhas verticais e horizontais usando
               a aba “Linhas de marcação”.
             </div>
             <div class="callout" style="margin-top:8px;">
               <b>4. Imprima em 1:1.</b> Baixe o <b>SVG do tabuleiro</b> e imprima em
-              <code>100%</code> (sem “ajustar à página”) em A2/plotter. A régua de 100 mm no
+              <code>100%</code> (sem “ajustar à página”) em A3/plotter. A régua de 100 mm no
               rodapé do SVG serve para conferir a escala. Para a mesa inteira, use o SVG da mesa.
             </div>
           </div>
@@ -1045,9 +1045,9 @@
       const DEFAULT = {
         tableW: 400,
         tableH: 400,
-        x0: 40,
-        y0: 40,
-        sq: 40,
+        x0: 80,
+        y0: 80,
+        sq: 30,
         orientation: 'bl',
         style: 'marking',
         view: 'table',
@@ -2107,7 +2107,7 @@
 
       function addCalibrationRuler(svg, geo, p) {
         // No SVG só do tabuleiro o espaço inferior é curto; o próprio lado do
-        // tabuleiro (320 mm) serve de conferência de escala.
+        // tabuleiro (240 mm) serve de conferência de escala.
         if (geo.isBoard) return;
         const { pad, viewW, viewH } = geo;
         const y = viewH - 4.5;
@@ -2588,7 +2588,7 @@
         );
         toast(
           area === 'board'
-            ? 'SVG do tabuleiro baixado. Imprima em 100% (A2/plotter).'
+            ? 'SVG do tabuleiro baixado. Imprima em 100% (A3/plotter).'
             : 'SVG da mesa baixado. Confira a régua de 100 mm na impressão.'
         );
       }
@@ -2676,9 +2676,9 @@
           Object.assign(state, {
             tableW: 400,
             tableH: 400,
-            x0: 40,
-            y0: 40,
-            sq: 40,
+            x0: 80,
+            y0: 80,
+            sq: 30,
           });
         } else if (name === 'center') {
           state.x0 = (state.tableW - side()) / 2;

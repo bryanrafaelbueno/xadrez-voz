@@ -11,9 +11,9 @@
    ========================================================================== */
 
 const CFG = {
-  // Mesa 400×400 mm; tabuleiro 320×320 mm centralizado de 40 a 360 mm.
-  board: { x0: 40, y0: 40, x1: 360, y1: 360 },
-  square: 40,
+  // Mesa 400×400 mm; tabuleiro 240×240 mm centralizado de 80 a 320 mm.
+  board: { x0: 80, y0: 80, x1: 320, y1: 320 },
+  square: 30,
   work: 400,
   workMargin: 12,
   gridPerSquare: 20,
@@ -21,8 +21,8 @@ const CFG = {
     enabled: true,
     side: 'left',
     x: 20,
-    y0: 20,
-    gap: 40,
+    y0: 65,
+    gap: 30,
     slots: 10,
   },
   // Calibração da mesa: 80 * (40/30) = 106,6667 passos/mm.
@@ -1819,7 +1819,7 @@ const PANEL_TEMPLATE = `
   </p>
 
   <p class="hint" id="xyGeometryHint" style="color: var(--amber);">
-    Marcação física: casas de 40 mm, tabuleiro de 40 a 360 mm. Se a mesa ainda
+    Marcação física: casas de 30 mm, tabuleiro de 80 a 320 mm. Se a mesa ainda
     estiver na marcação antiga, o ímã pode pegar a peça errada.
   </p>
 
@@ -1930,9 +1930,9 @@ const PANEL_TEMPLATE = `
     <div class="xy-setting">
       <label for="xySafety">
         Folga de segurança
-        <span class="xy-setting-value" id="xySafetyOut">2,0 mm</span>
+        <span class="xy-setting-value" id="xySafetyOut">1,0 mm</span>
       </label>
-      <input type="range" id="xySafety" min="0" max="8" step="0.5" value="2">
+      <input type="range" id="xySafety" min="0" max="8" step="0.5" value="1">
     </div>
 
     <div class="xy-setting">
@@ -1946,9 +1946,10 @@ const PANEL_TEMPLATE = `
 
     <p class="hint">
       A mesa física é a mesma do Controle_XY: área de trabalho de 0 a 400 mm,
-      tabuleiro centralizado de 40 a 360 mm, origem 0,0 e 106,67 passos/mm. O descarte usa a faixa
+      tabuleiro centralizado de 80 a 320 mm, origem 0,0 e 106,67 passos/mm. O descarte usa a faixa
       externa ao tabuleiro no lado escolhido e assume que a peça foi retirada.
-      Ajuste a folga ao diâmetro real das peças.
+      Ajuste a folga ao diâmetro real das peças. Com casas de 30 mm, a folga
+      padrão é 1 mm; aumente se as peças arrastarem.
       <br>
       A marcação física precisa bater com essas medidas; se a mesa ainda estiver na
       marcação antiga, o ímã pode parar na casa errada.
@@ -2006,7 +2007,7 @@ export function createXYTable(options = {}) {
     settings: {
       orientation: 'bl',
       pieceRadius: 8,
-      safety: 2,
+      safety: 1,
       trayEnabled: true,
       traySide: 'left',
     },
@@ -2620,6 +2621,12 @@ export function createXYTable(options = {}) {
       }
       if (Number.isFinite(Number(saved.safety))) {
         st.settings.safety = clamp(Number(saved.safety), 0, 8);
+      }
+      // Casas de 30 mm: o padrão antigo 8/2 não encontrava desobstrução
+      // para o lance inicial g1-f3. Migra somente o padrão, preservando
+      // quem já tinha ajustado raio ou folga.
+      if (st.settings.pieceRadius === 8 && st.settings.safety === 2) {
+        st.settings.safety = 1;
       }
       if (typeof saved.trayEnabled === 'boolean') {
         st.settings.trayEnabled = saved.trayEnabled;
