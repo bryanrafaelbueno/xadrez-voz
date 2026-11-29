@@ -586,8 +586,9 @@
           </select>
 
           <p class="note">
-            Use o mesmo canto configurado no app. A prévia acima é sempre lógica; as
-            coordenadas da peça atual mostram para onde a máquina vai.
+            A ferramenta começa com o canto salvo no app. Se mudar aqui, a calibração
+            reinicia. A prévia acima é sempre lógica; as coordenadas da peça atual
+            mostram para onde a máquina vai.
           </p>
         </section>
 
@@ -1437,14 +1438,41 @@
     }
 
     function setOrientation(value) {
-      orientation = ['bl', 'br', 'tl', 'tr'].includes(value) ? value : 'bl';
-      if (current >= 0) {
-        current = -1;
-        visited.clear();
-        finished = false;
-        setPhase('Canto do a1 alterado. A calibração foi reiniciada; clique em Iniciar.');
+      if (busy) return;
+
+      const apply = () => {
+        orientation = ['bl', 'br', 'tl', 'tr'].includes(value) ? value : 'bl';
+        if (current >= 0) {
+          current = -1;
+          visited.clear();
+          finished = false;
+          setPhase('Canto do a1 alterado. A calibração foi reiniciada; clique em Iniciar.');
+        } else {
+          setPhase('Canto do a1 alterado.');
+        }
+        renderAll();
+      };
+
+      if (serial.connected && serial.link && serial.magnet) {
+        runAction(async () => {
+          await serial.link.ima(false, 4000);
+          apply();
+        });
+      } else {
+        apply();
       }
-      renderAll();
+    }
+
+    function readAppOrientation() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('xvoz.xy.settings.v1') || '{}');
+        if (['bl', 'br', 'tl', 'tr'].includes(saved.orientation)) {
+          orientation = saved.orientation;
+          $('orientationSelect').value = orientation;
+        }
+      } catch {
+        /* mantém o padrão */
+      }
     }
 
     /* ------------------------------------------------------------------ */
@@ -1477,6 +1505,7 @@
     /* Inicialização                                                      */
     /* ------------------------------------------------------------------ */
 
+    readAppOrientation();
     pieces = parseFen(DEFAULT_FEN);
     pieceBySquare = new Map(pieces.map((piece) => [piece.square, piece]));
     renderAll();
