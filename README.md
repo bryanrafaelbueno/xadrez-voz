@@ -29,10 +29,10 @@
 7. **Capturas sem remoção manual:** a máquina leva a peça capturada para um
    **ponto de descarte** na faixa externa ao tabuleiro e o app considera que
    ela já foi retirada. Não há painel de vagas/peças: o descarte é tratado como
-   lixo. O lado pode ser a esquerda (padrão, faixa 0–68 mm) ou a direita
-   (faixa 332–400 mm), em **Ajustes da mesa**. Coordenadas calculadas:
-   **X=20 mm** à esquerda ou **X=380 mm** à direita; **Y=51,5 a 348,5 mm**,
-   em pontos de 33 mm.
+   lixo. O lado pode ser a esquerda (padrão, faixa 0–40 mm) ou a direita
+   (faixa 360–400 mm), em **Ajustes da mesa**. Coordenadas calculadas:
+   **X=20 mm** à esquerda ou **X=380 mm** à direita; **Y=20 a 380 mm**,
+   em pontos de 40 mm.
 
 ### Gabarito para desenhar o tabuleiro
 
@@ -42,13 +42,13 @@ inicia o servidor local, se necessário, e abre o gabarito no Chrome/Edge; no
 portátil, use **`ABRIR_GABARITO.bat`**. A ferramenta mostra a mesa em escala, as
 cotas, as coordenadas de cada linha e de cada casa, e permite baixar:
 
-- **SVG 1:1 do tabuleiro** (A3/plotter) para imprimir em 100% e usar como molde;
+- **SVG 1:1 do tabuleiro** (A2/plotter) para imprimir em 100% e usar como molde;
 - **SVG da mesa inteira**;
 - **CSV** com centro e limites das 64 casas.
 
 Ela usa a mesma origem do Controle_XY: `0,0` no canto inferior esquerdo, X para
 a direita e Y para cima. O padrão é mesa 400×400 mm, tabuleiro centralizado de
-68–332 mm e casas de 33 mm.
+40–360 mm e casas de 40 mm.
 
 Com **Chrome ou Edge** e o gabarito aberto pelo endereço local do app
 (`http://127.0.0.1:8765/ferramentas/demarcar_tabuleiro.html`), o painel **Mesa
@@ -79,9 +79,14 @@ Serial deve ser usado pelo localhost.
   interrompa a partida por causa de conversas do ambiente.
 
 Coordenadas físicas: área de trabalho de **0 a 400 mm**, tabuleiro centralizado
-de **68 a 332 mm**, casas de **33 mm**, origem da máquina em **0,0**, firmware
+de **40 a 360 mm**, casas de **40 mm**, origem da máquina em **0,0**, firmware
 do `Controle_XY.ino` a **80 passos/mm**. A configuração do canto físico do a1
 fica em **Ajustes da mesa**.
+
+Se o ímã parar na casa errada, quase sempre é a marcação física que não bate
+com **40–360 mm** ou o canto do a1 invertido. O app não tem sensor de peças:
+ele segue o FEN e a posição que você confirmou. Use o gabarito para conferir
+**a1**, **e4** e **h8** antes de executar lances.
 
 Limitações físicas: a captura é automática e a peça descartada é considerada
 retirada; a promoção ainda exige trocar a peça física quando o app pedir; o

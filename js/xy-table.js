@@ -11,9 +11,9 @@
    ========================================================================== */
 
 const CFG = {
-  // Mesa 400×400 mm; tabuleiro 264×264 mm centralizado de 68 a 332 mm.
-  board: { x0: 68, y0: 68, x1: 332, y1: 332 },
-  square: 33,
+  // Mesa 400×400 mm; tabuleiro 320×320 mm centralizado de 40 a 360 mm.
+  board: { x0: 40, y0: 40, x1: 360, y1: 360 },
+  square: 40,
   work: 400,
   workMargin: 12,
   gridPerSquare: 20,
@@ -21,8 +21,8 @@ const CFG = {
     enabled: true,
     side: 'left',
     x: 20,
-    y0: 51.5,
-    gap: 33,
+    y0: 20,
+    gap: 40,
     slots: 10,
   },
   stepsPerMm: 80,
@@ -1816,6 +1816,11 @@ const PANEL_TEMPLATE = `
     Conecte a mesa para os lances legais serem executados fisicamente.
   </p>
 
+  <p class="hint" id="xyGeometryHint" style="color: var(--amber);">
+    Marcação física: casas de 40 mm, tabuleiro de 40 a 360 mm. Se a mesa ainda
+    estiver na marcação antiga, o ímã pode pegar a peça errada.
+  </p>
+
   <div class="xy-grid">
     <div class="xy-value">
       <small>Posição X</small>
@@ -1939,9 +1944,12 @@ const PANEL_TEMPLATE = `
 
     <p class="hint">
       A mesa física é a mesma do Controle_XY: área de trabalho de 0 a 400 mm,
-      tabuleiro centralizado de 68 a 332 mm, origem 0,0 e 80 passos/mm. O descarte usa a faixa
+      tabuleiro centralizado de 40 a 360 mm, origem 0,0 e 80 passos/mm. O descarte usa a faixa
       externa ao tabuleiro no lado escolhido e assume que a peça foi retirada.
       Ajuste a folga ao diâmetro real das peças.
+      <br>
+      A marcação física precisa bater com essas medidas; se a mesa ainda estiver na
+      marcação antiga, o ímã pode parar na casa errada.
     </p>
 
     <a class="btn compact" href="ferramentas/demarcar_tabuleiro.html" target="_blank" rel="noopener">
